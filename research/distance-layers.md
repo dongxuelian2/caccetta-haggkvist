@@ -24,7 +24,7 @@ $$
 
 since both sums count ordered pairs at directed distance at most $j$.
 
-## Open step
+## What lower bounds suffice
 
 Set $\Delta(k)=kr-F(k)$. If some complementary pair satisfies
 
@@ -34,7 +34,9 @@ $$
 
 then $n-1\ge (g-2)r$, proving the additive-one target for this graph. Replacing $r$ on the right of the displayed inequality by zero would give the full conjecture for the graph.
 
-A counterexample to the additive-one target would have $\Delta(i)+\Delta(g-1-i)\ge r+1$ for **every** split. Can this simultaneous deficit be excluded in a minimum-order counterexample? The counting identity alone supplies no lower bound on $F$.
+A counterexample to the additive-one target would have $\Delta(i)+\Delta(g-1-i)\ge r+1$ for **every** split. Can this simultaneous deficit be excluded in a minimum-order counterexample? The [finite estimates](finite.md) exclude this simultaneous deficit for $g\ge10^7$. The [integer argument](sparse.md) gives the stronger zero threshold at the central split for a putative counterexample when $g\ge480$ and $r\le g$.
+
+A [stationary-distribution variant](stationary.md) of the proposed lower bound already fails at complementary radii one and two. The example is outregular and uses only 288 vertices.
 
 ## Sharp example
 
