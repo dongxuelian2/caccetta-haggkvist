@@ -1,0 +1,574 @@
+% !TeX program = xelatex
+\documentclass[UTF8,zihao=-4,fontset=fandol,a4paper]{ctexart}
+\def\PaperTitle{有向围长猜想的一个次二次充分条件}
+\def\FiniteEdition{1}
+\input{preamble.tex}
+\newcommand{\lean}[1]{{\small\ttfamily\color{sea}\detokenize{#1}}}
+\newcommand{\num}[1]{\lvert #1\rvert}
+\newcommand{\half}{\tfrac12}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\trail}[1]{\vfill\linecap{形式化对应\quad #1}}
+\begin{document}
+\color{ink}
+\thispagestyle{empty}
+{\color{sea}\heiti 图论\quad / \quad Caccetta--H\"aggkvist 猜想\quad / \quad Lean 4 证明}
+\par\vspace{9pt}
+{\fontsize{22}{31}\selectfont\heiti 有向围长猜想的一个次二次充分条件\par}
+{\large\color{slate}最大单步损失、两次反向计数与精确取整\par}
+\vspace{4pt}
+
+设 $G$ 为非空有限有向图，顶点数为 $N$，每个顶点至少有 $r\ge 1$ 个不同的出邻点。Caccetta 和 H\"aggkvist \cite{CH} 猜想，$G$ 一定含有长度至多为 $q=\lceil N/r\rceil$ 的有向圈。下述定理证明了其中一个范围。
+
+\dispbox{\key{定理}若每个正长度有向闭游走的长度都至少为 $g$，则
+\[
+  g\ge10^{384},\qquad r^{32}\le3^{32}g^{33}
+        \quad\Longrightarrow\quad N\ge(g-1)r+1 .
+\]
+\key{推论}若 $q+1\ge10^{384}$ 且 $r^{32}\le3^{32}(q+1)^{33}$，则有长度不超过 $q$ 的简单有向圈。在相同的 $q$ 范围内，以下条件也充分。
+\[
+                  r^{65}\le3^{32}N^{33}
+       \quad\Longleftrightarrow\quad N\ge 3^{-32/33}r^{65/33}.
+\]}
+
+若推论中的圈不存在，取 $g=q+1$，定理给出 $N>qr$，矛盾。又因 $N\le qr$，最后一组条件蕴含前一组。指数 $65/33=2-1/33$ 严格小于二。这里对 $q$ 的下界很高，作用是给出一个能逐项验证的明确范围。
+
+\subsection*{严格不等号从哪里来}
+把沿弧逐步扩大的点集分层，考察满足若干前缀条件的所有位置。在这些位置中，设最小的下一层大小为 $a=r-d$。首次反向计数迫使另一组分层的前缀大小接近斜率为 $a$ 的直线。选出两个局部位置，再次反向计数，可以在两个互不相交的部分中找到下图所示数量的顶点。
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\fill[sea!9,rounded corners=4pt] (0,0) rectangle (4.2,1.2);
+\fill[slate!9,rounded corners=4pt] (4.4,0) rectangle (8.1,1.2);
+\fill[sea!9,rounded corners=4pt] (8.3,0) rectangle (13,1.2);
+\node[sea] at (2.1,.84) {$(g-1)d+1$};
+\node[slate] at (6.25,.84) {$(h-1)a$};
+\node[sea] at (10.65,.84) {$(g-h)a$};
+\node[font=\small] at (2.1,.32) {最外层的低出度点};
+\node[font=\small] at (6.25,.32) {中间各层的总数};
+\node[font=\small] at (10.65,.32) {最后一次向前扩展};
+\draw[slate!70] (0,-.08)--(0,-.18)--(8.1,-.18)--(8.1,-.08);
+\node[font=\small,slate] at (4.05,-.46) {都能在 $h+1$ 步内到达任意指定出口};
+\end{tikzpicture}
+\end{center}
+\linecap{三项相加恰为 $(g-1)r+1$。其中 $h$ 是所选两层的层号之差。}
+\vfill
+\linecap{Codex 推导与整理。定理及推论已形式化为 \lean{CH.polynomial_order} 和 \lean{CH.subquadratic_ceiling} 等声明。一般猜想仍有未覆盖的情形。本文未经同行评议。}
+
+\newpage
+\input{basic-zh.tex}
+\medskip
+\dispbox{\key{后面只需两个结论}其一，任意非空点集内都有一个内部出度很小的点。其二，在每条边至多上升一层的分层中，可按例外层及相邻层的大小，估计出度不足的影响。第 4 节中会把这个关系写成整数不等式。}
+
+\newpage
+\section{参数与允许的分层}
+第 1、2 节给出了下文要用的加权估计。现在恢复普通的顶点计数，$\num X$ 表示点数，$d_X^+(v)=\num{\out(v)\cap X}$。$\dist(x,A)$ 允许取零，目标不可达时取无穷。以下重新使用 $m,H,K$ 表示参数，半径用 $i$ 表示。
+
+设定理有反例，所以 $N\le(g-1)r$。可以设 $r\ge g$。若 $r<g$，给每个点换上 $\lceil g/r\rceil$ 个互不相邻的副本，把原来的每条弧换成两组副本间同向的所有弧。闭游走可投回原图，点数和度下界同比增加，新度下界属于 $[g,2g)$，仍满足定理的条件。形式化证明也可直接调用已证明的 $r\le g$ 情形。
+
+令 $m=\lfloor g^{1/32}\rfloor$，则可在以下范围内证明矛盾。
+\begin{equation}
+ m\ge10^{12},\qquad m^{32}\le g\le2m^{32},\qquad
+                         g\le r\le4m^{33}. \label{eq:scale}
+\end{equation}
+确实，$g<(m+1)^{32}$，$r\le3(m+1)^{33}$。又 $1000(m+1)\le1001m$ 且 $3\cdot1001^{33}\le4\cdot1000^{33}$，足以吸收取整。后文所用参数如下。
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+参数 & 取值 & 用途\\ \midrule
+$w,\ H,\ t$ & $20m^{23},\ m^{24},\ m^{29}$ & 首层可删边数、反向层数、末段长度\\
+$K,\ B,\ C$ & $10^4m,\ 10^4m^4,\ 10^4m^9$ & 三处单步损失上界\\
+$J,\ s_0,\ L_0$ & $H+10,\ 10^4m^{30},\ 6s_0$ & 初段长度与选层区间\\
+$\varepsilon,\ M$ & $500m^{30},\ 10^6m^{30}$ & 低出度点数的容差与路径余量\\
+\bottomrule
+\end{tabular}
+\end{center}
+例如 $L_0+100\le M,\ 1000M\le g$，且 $100(J+t+50m+10)\le s_0$。参数相差若干次幂是为了用整数不等式完成全部比较。
+
+\subsection{分层与重新出发}
+取递增的点集列 $F_0=\varnothing,F_1\ne\varnothing,\ldots$。允许只在 $F_1$ 的出边中删去一些边，每个点至少保留 $r-w$ 条出边。从 $F_i$ 出发的保留边都指向 $F_{i+1}$。令
+\[
+ f_i=\num{F_i},\quad T_i=F_i\setminus F_{i-1},\quad
+ \lambda_i=\num{T_i},\quad \Delta_i=\pos{r-\lambda_{i+1}} .
+\]
+非正层号均对应空集。从单点 $x$ 出发走一至 $i$ 步所得的正向球是一例。从非空集 $T$ 开始令 $F_1=T,\ F_{i+1}=F_i\cup\out(F_i)$ 是另一例。这两例都保留全部边。
+
+给定不相交的 $S,Z$，还可令 $F_1=S,F_2=S\cup Z$，从 $S$ 只保留指向 $S\cup Z$ 的边，其他点保留全部边。此后逐步加入保留的出邻点。当 $i\ge2$ 时，$F_i\setminus S$ 中的点可从 $Z$ 走至多 $i-2$ 步到达。对 $i\ge3$，每个 $T_i$ 中的点都有来自 $T_{i-1}$ 的前驱。每次使用时都将核对 $S$ 上的度下界。
+\trail{\lean{PowerScale}、\lean{Levels}、\lean{NewList}。}
+
+\newpage
+\section{末三层的整数估计}
+由第 2 节，任意非空点集 $X$ 都有一点向 $X$ 发送至多 $\num X/(g-25)$ 条边。特别地，若 $\num X\le2r$，则有一点的内部出度至多 $10m$。后文称此为小出度估计。
+
+\subsection{切割与单步损失}
+设 $P$ 非空，$X\subseteq D\subseteq Q$。只考虑两端都在 $P$ 的弧，只有 $D$ 能向 $X$ 发边，只有 $Q$ 能向 $D$ 发边。在 $P\setminus D,(P\cap D)\setminus X,P\cap X$ 上，向 $P$ 内的出度下界分别为 $r_0,b,p>0$。若 $1024\le u\le g$，以下四式不能同时成立。
+\begin{equation}
+\begin{split}
+ 2\num P+ur_0&\le2gr_0,\qquad 32\num Q\le ur_0,\\
+ 32\num D&\le ub,\qquad\quad 32\num X\le up .
+\end{split}\label{eq:budget}
+\end{equation}
+给每个顶点质量 $1/r_0$，把 $P$ 按与 $Q,D,X$ 的嵌套关系分成四层，标记最后两层。第 2 节的乘数证明给出
+\[
+ \frac g2-25\le
+ \left(\frac12+\frac1g\right)\frac{\num P}{r_0}
+ +\frac{\num Q}{r_0}+\frac{\num D}{b}+\frac{\num X}{p}
+ \le\frac g2+1-\frac u4+\frac{3u}{32},
+\]
+矛盾。这里若 $b,p$ 大于 $r_0$，标记层已有的乘数一仍然有效，附加项只会放宽上界。
+
+取 $(u,b)$ 为下列三对之一。
+\[
+       (\lfloor g/4\rfloor,K),\qquad(t,B),\qquad(H-1,C).
+\]
+都有 $300r\le ub,\ 1000(w+b)\le u$。对保留边构成的图用此估计，删边不会降低围长。设 $f_i+ur\le gr$。取 $P=F_i,\ r_0=r-w$，则 $2gw\le ur$ 保证 \eqref{eq:budget} 的第一式。对 $i\ge2$ 或未删边的 $i=1$，
+\begin{equation}
+                u\Delta_i\le64(\lambda_i+\lambda_{i-1}). \label{eq:one}
+\end{equation}
+若 $\Delta_i>0$，顶层每行向内的出度至少为 $\Delta_i$。取 $X=\varnothing$，$D=T_i$，$Q=T_i\cup T_{i-1}$，中间度下界用 $\Delta_i\le2r_0$。若 \eqref{eq:one} 不成立，则 \eqref{eq:budget} 全部成立，矛盾。末两层合计至多 $4r$ 时，立得 $\Delta_i\le b$。
+
+\subsection{小度数时的推论}
+在围长至少为 $g'$ 的图中从 $F_1=Y$ 普通扩展。设 $F_i$ 中各点在图内出度至少为 $d$，$f_i+ud\le g'd$，其中 $1024\le u\le g'$ 且 $192d<u$。则
+\begin{equation}
+                    f_i\ge\num Y+(i-3)d. \label{eq:tiny}
+\end{equation}
+否则首次失败在 $j+1$ 时，$j\ge3$ 且 $f_j-f_{j-2}<3d$，同时有至少一单位损失。按 $w=0,r=d$ 用 \eqref{eq:one}，得 $u<192d$，矛盾。此论证只用到已到达点的出度。
+\trail{\lean{WideCut} 中的 \lean{no_cut} 与 \lean{WideGrowth} 中的 \lean{tiny_growth}。}
+
+\newpage
+\section{回到旧层的点有多少}
+把 $T_i$ 中不能在 $F_i$ 内到达 $F_{i-1}$ 的点记为 $S_i$，可达性使用原图的弧。等价地，$S_i$ 是 $T_i$ 中对指向 $F_i$ 的出边封闭的最大子集。若 $i\ge2$ 或没有删边，则
+\[
+                     \out(S_i)\subseteq S_i\cup T_{i+1}.
+\]
+
+\subsection{保留能回去的点}
+设 $i\ge3$ 或未删边，$f_i+ur\le gr$，末三层合计至多 $5r$，且 $100\pos{\lambda_i-r}\le u$。取 $c=\pos{\lambda_i-r}+b$。断言 $\num{T_i\setminus S_i}<c$，且其中每个点都能在 $c$ 步内回到 $F_{i-1}$。
+
+若至少有 $c$ 个点能回去，按到 $F_{i-1}$ 的最短距离从小到大保留其中 $c$ 个，删掉 $T_i$ 的其余点。剩下的顶层记为 $X$，剩下的前缀为 $P$。每个 $X$ 中的点至少有一条指向 $P$ 的边。原先的倒数第二层至少还保留了 $b$ 个出邻点，因为被删掉的点至多有 $r-b$ 个。更早各层的出度下界仍为 $r-w$。以原来的末两层和末三层分别为 $D,Q$，在 \eqref{eq:budget} 中取 $p=1$，四式都成立，矛盾。最短返回路径经过的返回点互异，故步数也有上述上界。
+
+所以再加上 $\lambda_i\ge r-b$ 时，有
+\begin{equation}
+             \num{S_i}\ge r-2b,\qquad \Delta_i\le10m . \label{eq:sealed}
+\end{equation}
+后者由 $S_i$ 上的小出度估计得到，因为每点至少有 $\Delta_i$ 条内部出边。
+
+\subsection{从最后一层往前推}
+固定 $j,l$ 和非负整数 $e$，设
+\begin{equation}
+\begin{gathered}
+ j\ge l+6,\quad f_j+ur\le gr,\qquad 100(e+lb)\le u,\\
+ f_j-f_{j-k}\le kr+e\qquad(0\le k\le l+3).
+\end{gathered}\label{eq:history}
+\end{equation}
+则对 $0\le s\le l$ 有
+\begin{equation}
+ r-b\le\lambda_{j-s}\le r+e+sb,\qquad \num{S_{j-s}}\ge r-2b. \label{eq:histstep}
+\end{equation}
+从末尾起归纳。若已经数过的 $s$ 层合计至少 $s(r-b)$，从 \eqref{eq:history} 的 $k=s+3$ 式中减去它，得接下来的三层合计至多 $3r+e+sb\le4r$。同理下一层至多为 $r+e+sb$。用 \eqref{eq:one} 于 $j-s-1$ 得该层下界，再用 \eqref{eq:sealed} 于 $j-s$ 即可。
+
+称 $j$ 为\textbf{合格位置}，如果 \eqref{eq:history} 对 $(l,u,b,e)=(H,t,B,B)$ 成立。常用的检验是，若 $j\ge H+6,\ f_j+tr\le gr$，且 $k\le H+3$ 时末 $k$ 层大小至多 $kr+v$，其中 $0\le v<\Delta_j$，则 $j$ 合格。因为末两层小于 $3r$，所以 \eqref{eq:one} 给出 $v<\Delta_j\le B$，而 $100(B+HB)\le t$。
+\trail{\lean{Seal}、\lean{History} 与 \lean{EndCost} 中的 \lean{Book.no_fail}。}
+
+\newpage
+\section{小子图中低出度点的精确下界}
+设 $S$ 非空、$\num S\le2r$，每点在 $S$ 内的出度至少为整数 $d\ge1$，故 $d\le10m$。定义
+\[
+ L=\{x\in S:d_S^+(x)\le2m^{19}\},\qquad A=\{x\in S:d_S^+(x)=d\}.
+\]
+称 $L$ 中的点为低出度点，$S\setminus L$ 中的点为高出度点。目标是证明
+\begin{equation}
+                   \num L\ge(g-1)d+1. \label{eq:low}
+\end{equation}
+还要证明，若 $\num L\le gd+\varepsilon$，则
+\begin{equation}
+ \num A\ge g-2\varepsilon,\qquad \dist(x,A)\le g-M\quad(x\in S). \label{eq:amin}
+\end{equation}
+
+\subsection{用少量目标点保留内部出度}
+可选 $Z\subseteq S$，$\num Z\le5000m^{16}$，使每个高出度点有至少 $d+1$ 个出邻点在 $Z$ 中。具体做 $d+1$ 轮。第 $k+1$ 轮开始时每个高出度点已有至少 $k$ 个入选邻点，只需处理恰好有 $k$ 个的那些行。其各自未入选的邻点至少有 $m^{19}$ 个。
+
+若有 $p$ 行待处理，用至多 $8m^{15}$ 个新点就能使未命中行数降至 $p/m$ 以内。只要还多于 $p/m$ 行，就有一个点同时命中多于 $p/(8m^{15})$ 行，因为 $\num S\le8m^{33}$。每次挑这样的点即可。连续把未命中数降为原来的 $1/m$ 以下或相等，做 $34$ 次后，由 $\num S<m^{34}$ 知未命中数为零。共用至多
+\[
+                 (10m+1)\cdot34\cdot8m^{15}\le5000m^{16}
+\]
+个点。这只用了有限集合的计数。
+
+在 $B_0=L\cup Z$ 上保留原有边。每当有两步路 $x\to y\to z$，其中 $x\in B_0$，$y$ 是高出度点，$z\in Z$，就加入捷径 $x\to z$。新图记作 $D_0$。丢失原邻点的行必有高出度邻点，可由它补出 $d+1$ 个目标。因此新图最小出度至少是 $d$，在 $A$ 外至少是 $d+1$。每个 $S$ 中的点均在 $B_0$ 或一步可达 $B_0$。
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth]
+\fill[sea!6,rounded corners=4pt] (0,-.05) rectangle (7.85,1.12);
+\foreach \x/\t in {0.65/$x$,6.0/$z_1$,7.1/$z_2$}
+ {\node[circle,draw=sea,fill=white,minimum size=7mm] at (\x,.54) {\t};}
+\node[circle,draw=slate,minimum size=7mm] (y) at (3.1,1.76) {$y$};
+\draw[slate,->] (.98,.76)--(2.74,1.61);
+\draw[slate,->] (3.47,1.67)--(5.63,.76);
+\draw[slate,->] (3.47,1.8)--(6.75,.81);
+\draw[sea,->,thick] (1.07,.56)--(5.57,.56);
+\draw[sea,->,thick] (.93,.25) to[bend right=10] (6.84,.25);
+\node[anchor=west,slate] at (8.2,1.55) {原图的两步路};
+\node[anchor=west,sea] at (8.2,.55) {捷径终点都在 $Z$};
+\end{tikzpicture}
+\end{center}
+一个简单圈或简单路径上的捷径终点互不相同，所以展开后至多增加 $\num Z$ 步。因此 $D_0$ 的围长至少为 $g'=g-\num Z$。
+\trail{\lean{Sampler.hit_many}、\lean{ShortPaths} 和 \lean{Little}。}
+
+\newpage
+\subsection{为什么能保住最后的一个顶点}
+假设 $\num L\le(g-1)d$。取 $D_0$ 中无边指出的强连通分量 $C_0$，其中每个点都在分量内有前驱。存在 $x\in C_0$，它自身或它在 $S$ 内的某个出邻点是高出度点。否则 $C_0\subseteq L$，且 $C_0$ 内每个点在原图中至少还有 $d$ 个邻点落在分量内。这与小度数时的精确界 $\num{C_0}>(g-1)d$ 矛盾。
+
+这里把小度数界的短证明也列出来。在原图的该分量内，从一点出发取正向球，则 $i\le\lfloor g/2\rfloor$ 时至少有 $id$ 个点。否则在首次失败 $j+1$ 处，末两层合计小于 $3d$ 且 $f_j\le(j+1)d$。在 \eqref{eq:one} 中用 $r=d,w=0,u=\lfloor g/4\rfloor>192d$ 就排除了正损失。再对两个互补半径应用 \eqref{eq:pair}。
+
+取从 $x$ 至多一步到达的高出度点 $y$。从 $y$ 出发至多 $10m^{14}$ 步，能到达至少 $m^{19}$ 个低出度点，取这些点为 $Y$。事实上，在已到达的高出度点中有一点仅向其中发送至多 $10m$ 条边。若下一步后仍不足 $m^{19}$ 个低出度点，便新得至少 $m^{19}-10m$ 个高出度点。这不能持续 $10m^{14}$ 步，因为 $\num S\le8m^{33}$。
+
+记 $b_0=10^5m^{17},\ i=g-2b_0$。在 $C_0$ 内沿前驱倒走，有至少 $b_0$ 个点能在 $b_0$ 步内到达 $x$。从 $Y$ 出发在 $D_0$ 中走至多 $i-1$ 步到不了这些点。否则展开两条最短路，连同到达 $Y$ 的原路径，得到正长度闭游走，长度至多
+\[
+                1+10m^{14}+i-1+b_0+2\num Z<g.
+\]
+因 $y$ 是高出度点而 $Y$ 中都是低出度点，游走长度确实为正。
+
+在 $D_0$ 上从 $F_1=Y$ 扩展。因此 $f_i\le(g-1)d+\num Z-b_0\le(g'-10^4m)d$，这里用了 $(\num Z+10^4m)d+\num Z\le b_0$。由 \eqref{eq:tiny}，
+$f_i\ge m^{19}+(i-3)d$，而 $(2b_0+3)d+\num Z<m^{19}$，矛盾。这就证明了 \eqref{eq:low}。
+
+\subsection{低出度点数接近下界时}
+现设 $\num L\le gd+\varepsilon$。给 $D_0$ 每个点单位质量，为 $A$ 的每个点任选一个出邻点，在所选点各加一单位，重复选中只加一次。每行出质量至少为 $d+1$。于是
+\[
+             (g-\num Z-25)(d+1)\le\num L+\num Z+\num A.
+\]
+由 $(\num Z+25)(d+1)+\num Z\le10^5m^{17}\le\varepsilon$ 得 $\num A\ge g-2\varepsilon$。
+
+若从 $D_0$ 中一点出发，扩展到第 $i=g-2M$ 层仍未碰到 $A$，则 $f_i\le gd+\varepsilon+\num Z\le(g'-10^4m)(d+1)$。在 \eqref{eq:tiny} 中用度下界 $d+1$ 得 $f_i\ge1+(i-3)(d+1)$，矛盾。这里 $(2M+\num Z+10^4m+3)(d+1)\le33\cdot10^6m^{31}$。展开路径并允许入口处多走一步，仍不超过 $g-M$ 步。故 \eqref{eq:amin} 成立。\qedmark
+\trail{\lean{InnerCore}、\lean{LowCount}、\lean{ManyMin} 与 \lean{ReachMin}。}
+
+\newpage
+\section{允许一次上调的增长下界}
+假设对原图中\textbf{所有允许的分层}和它们的每个合格位置 $j$，都有 $\lambda_{j+1}\ge a$，其中 $0\le a\le r$。考虑某一组分层，给定整数
+\[
+ 2\le p\le\lfloor g/2\rfloor+1,\qquad 0\le U\le r,
+\]
+满足初值与上调条件
+\[
+           f_1+t\ge a,\qquad f_2+t\ge2a,\qquad f_p+t\ge pa+U.
+\]
+则有
+\begin{equation}
+              f_i+20m^{30}\ge ia+U\qquad(p\le i\le g-H).
+              \label{eq:trial}
+\end{equation}
+当 $U=0$ 时，不带上调的下界从 $i=0$ 就成立。
+
+\key{证明}令
+\[
+ E_i=t+K\bigl(\min(i,J)+\min(\pos{i-p},J)\bigr)+10m\pos{i+2+t-g}.
+\]
+由 \eqref{eq:scale}，对 $i\le g$ 有 $E_i\le20m^{30}$。证明
+\[
+                  f_i+E_i\ge ia+U\mathbf1_{\{i\ge p\}}.
+\]
+设第一次失败在 $j+1$，则 $j\ge2$，$j+1\ne p$。设上一项的余量为
+$v=f_j+E_j-ja-U\mathbf1_{\{j\ge p\}}\ge0$。相减得
+\[
+      \lambda_{j+1}+v+E_{j+1}-E_j<a,\quad v<\Delta_j,\quad f_j\le(j+2)r.
+\]
+用 $j-k$ 处下界，可知末 $k$ 层合计至多 $kr+v$，仅当 $j-k<p\le j$ 时可能再多出 $U$。
+
+\subsection{靠近开头或上调处}
+若 $j<J$ 或 $p\le j<p+J$，则 $j+2+\lfloor g/4\rfloor\le g$。末两层合计小于 $4r$。由 \eqref{eq:one} 有 $\Delta_j\le K$，而 $E_{j+1}-E_j\ge K$，不可能失败。
+
+\subsection{中间段}
+其余情况下 $j\ge J$ 且在 $k\le H+3$ 的末段上无需再加 $U$。若 $j+2+t\le g$，则 $f_j+tr\le gr$。按第 5 节的检验，$j$ 合格。于是 $\lambda_{j+1}\ge a$，矛盾。
+
+\subsection{接近围长的末段}
+只剩 $j+2+t>g$，而 $j+1+H\le g$。取 $u=H-1$ 和 $b=C$，此时 $f_j+ur\le gr$。末三层合计至多 $4r$。先后在 $j,j-1$ 用 \eqref{eq:one}，得到
+\[
+      v<\Delta_j\le C,\qquad r-C\le\lambda_j\le r+v .
+\]
+因为 $100C\le H-1$，用 \eqref{eq:sealed} 得更强的 $\Delta_j\le10m$，已由 $E_{j+1}-E_j$ 负担。三种情形都排除了首次失败，故 \eqref{eq:trial} 成立。\qedmark
+
+\dispbox{\key{用途}一处前缀若明显高于 $ia$，就在该处把下界抬高。到远端时，只需扣除统一的 $20m^{30}$。这个性质可把一次远端的上界转化为前段每个位置的上界。}
+\trail{\lean{EndCost} 与 \lean{Trial} 中的 \lean{Book.boost}。}
+
+\newpage
+\section{合格位置必有一次正损失}
+先假定所有合格位置都没有正损失。这样 \eqref{eq:trial} 可取 $a=r$。若一个点 $x$ 作为低出度点属于某个集合 $S$，且存在点集 $Y$ 满足
+\[
+ r-2B\le\num S\le2r,\quad d_S^+(y)\ge1\ (y\in S),\quad
+             \out(S)\subseteq S\cup Y,\quad \num Y\le r,
+\]
+则称 $x$ 为标记点。记所有标记点的集合为 $\mathcal Y$。
+
+\subsection{每次初段损失都产生标记点}
+记 $F_i(x)$ 为由 $x$ 走一到 $i$ 步可达的点集，大小为 $f_i(x)$。对 $i\le\lfloor g/2\rfloor$ 有
+\begin{equation}
+       f_i(x)+\frac K g\num{F_J(x)\cap\mathcal Y}\ge ir. \label{eq:charge}
+\end{equation}
+先把左端补偿项的 $J$ 换成 $\min(\pos{i-1},J)$，并对整个补偿项向下取整。第一步成立。若首次失败在 $j+1$，则上一步的余量 $v$ 满足 $0\le v<\Delta_j$，$f_j(x)\le(j+1)r$，末 $k$ 层合计至多 $kr+v$。若 $j>J$，则 $j$ 合格，矛盾。
+
+当 $j\le J$，在 $j$ 用 \eqref{eq:one}。若 $j>1$，再在 $j-1$ 用一次。于是
+\[
+          v<\Delta_j\le K,\qquad r-K\le\lambda_j\le r+v.
+\]
+此处 $u=\lfloor g/4\rfloor$，由 \eqref{eq:sealed} 有 $\num{S_j}\ge r-2K$。每一点至少向 $S_j$ 内发一条边，全部出口都在不足 $r$ 个点的 $T_{j+1}$ 内。用 \eqref{eq:low} 的 $d=1$ 情形得到 $T_j$ 中至少 $g$ 个标记点。因此恰在这一步补偿项增加至少 $K$，不可能失败。
+
+\subsection{标记点自身能得到更多顶点}
+对 $i=\lfloor(g-1)/2\rfloor$ 或 $i=\lfloor g/2\rfloor$ 及 $x\in\mathcal Y$，有
+\begin{equation}
+                  f_i(x)\ge ir+\lfloor g/3\rfloor. \label{eq:reward}
+\end{equation}
+取见证 $S,Y$，记 $d_x=d_S^+(x)\le2m^{19}$。从 $S,Z=\out(x)\setminus S$ 重新出发。因 $Z\subseteq Y$ 且 $r-d_x\le\num Z\le r$，每个 $S$ 中的点至多损失 $d_x\le w$ 条边。在 \eqref{eq:trial} 中取 $p=2$ 和 $U=\pos{\num S+\num Z-2r}$。由 $2B+d_x\le t$ 知三个初始条件都成立。
+
+到第 $i+1$ 层时，$S$ 外至少有 $ir-d_x-20m^{30}$ 个点，这些点全在 $F_i(x)$ 中。在 $S$ 内从 $x$ 的 $d_x$ 个邻点开始，只要到达的点数小于 $g$，就有一点在其中没有内部出边，因此还能在 $S$ 内多得到一点。由于 $d_x+i-1\le g$，内部至少再得 $d_x+i-1$ 点。两项相加得到 \eqref{eq:reward}。
+\trail{\lean{Reward} 中的 \lean{pay_layer}、\lean{reward} 与 \lean{Charges} 中的 \lean{charged}。}
+
+\newpage
+\subsection{交换一次起点和终点}
+在每个顶点，走一到 $J$ 步可达该点的起点数至多是 $tr+gB$。事实上，普通正向球满足
+\[
+                     f_{g-t}(x)\ge(g-t)(r-B).
+\]
+若线性下界 $i(r-B)$ 首次在 $j+1\le g-t$ 失败，上一项的余量小于 $r$，末两层大小之和至多 $3r$。在 \eqref{eq:one} 中取 $u=t$ 得 $\Delta_j\le B$，矛盾。因为 $J<t$，同一顶点的正向 $(g-t)$ 步球和反向 $J$ 步球不交。由 $N\le(g-1)r$ 即得上述起点数的上界。
+
+对两个中心半径，结合 \eqref{eq:charge} 和 \eqref{eq:reward} 得
+\[
+ ir+\lfloor g/3\rfloor\mathbf1_{\mathcal Y}(x)
+        \le f_i(x)+\frac K g \num{F_J(x)\cap\mathcal Y}.
+\]
+对 $x$ 求和。交换有序点对的两个端点可知，每个标记点在右侧补偿项中出现至多 $tr+gB$ 次。参数满足
+\[
+ K(tr+gB)\le40000m^{63}+2\cdot10^8m^{37}
+          \le\lfloor g/3\rfloor g .
+\]
+于是每个标记点对应的左端增量足以抵消其右端贡献。得到
+$\sum_x f_i(x)\ge Nir$。将两个半径的结论相加，由 \eqref{eq:pair} 得
+\[
+                            (g-1)r<N,
+\]
+与反设矛盾。
+
+\subsection{固定最大单步损失}
+至少有一个合格位置的损失为正。在所有允许的分层和所有合格位置中，取最大的损失 $d$。损失是 $0$ 到 $r$ 之间的整数，所以不需要作极限。由 \eqref{eq:histstep} 和 \eqref{eq:sealed} 有
+\begin{equation}
+                     1\le d\le10m,\qquad a=r-d . \label{eq:opt}
+\end{equation}
+以后把满足 $\lambda_{j+1}=a$ 的合格位置 $j$ 称为\textbf{达到最大损失的位置}。所有新分层也受这个 $d$ 约束，所以 \eqref{eq:trial} 继续适用，取 $a=r-d$ 即可。
+
+\dispbox{\key{后半部分的目标}在这样的位置，$S_j$ 的每个点至少有 $d$ 个内部出邻点。低出度点的数量至少是 $(g-1)d+1$。下文用两次反向计数，先限制这些点的总数，再让足够多的点同时通向每个指定出口。}
+\trail{\lean{Maximum} 中的 \lean{Setting.small_in}、\lean{Setting.mean} 与 \lean{optimum}。}
+
+\newpage
+\section{反向计数与允许的延迟}
+先给出两次计数共用的引理。给定满足 \eqref{eq:history} 的一段分层，并设
+\[
+       l\ge50m+4,\qquad b\ge10m,\qquad e+(l+2)b\le E,\qquad100E\le g.
+\]
+对 $1\le s\le l$ 写 $P_s=S_{j-s}$，这里 $s$ 从靠近目标的那层向前数。选定目标集合 $A$ 和整数 $2g/3\le z\le r$，使得每个 $P_1\setminus A$ 中的点都在 $P_1$ 中有至少 $z$ 个出邻点。记
+\[
+ R_{s,k}=\{x\in P_s:\dist(x,A)\le s-1+k\},\quad
+ z_{s,k}=\num{R_{s,k}},\quad R_{s,-1}=\varnothing.
+\]
+下标 $k\ge0$ 表示比逐层到达多给的步数。要证明
+\begin{align}
+ z_{s,0}&\ge z-6E\ge g/2,\label{eq:direct}\\
+ R_{s,k}&=P_s\qquad(k\ge1,\ s-1+k\ge40m).\label{eq:delay}
+\end{align}
+
+\subsection{不给额外步数}
+若 $R_{1,k}\ne P_1$，在差集上用小出度估计，得到一点在差集内部的出度不超过 $10m$。它不能指向 $R_{1,k-1}$，而在 $P_1$ 内的出度至少为 $z$，故 $z_{1,k}\ge z_{1,k-1}+z-10m$。若 $s<l$ 且 $R_{s+1,k}\ne P_{s+1}$，同理有
+\begin{equation}
+ z_{s+1,k}\ge z_{s+1,k-1}+z_{s,k}+r-\lambda_{j-s}-10m .\label{eq:rec}
+\end{equation}
+所选点的出邻点全在 $P_{s+1}$ 和 $T_{j-s}$，且既不能指向 $R_{s+1,k-1}$，也不能指向 $R_{s,k}$。
+
+设 $D_s=f_{j-1}-f_{j-s}$。由 \eqref{eq:history} 和 \eqref{eq:histstep}，$\num{D_s-(s-1)r}\le E$。取 $k=0$，由 $D_{s+1}-D_s=\lambda_{j-s}$ 归纳得
+\[
+                z+(s-1)r\le z_{s,0}+4E+(s-1)b+D_s .
+\]
+当 $R_{s,0}=P_s$ 时直接用 $\num{P_s}\ge r-2b$，否则用 \eqref{eq:rec} 和 $10m\le b$。这就证明了 \eqref{eq:direct}。
+
+\subsection{多给一步或更多}
+若 $k\ge1$ 且 $R_{s,k}\ne P_s$，断言 $4z_{s,k}\ge(s-1+k)g$。当 $s=1$，依次增加 $k$ 即可。沿 $s$ 归纳时，由 \eqref{eq:direct}、\eqref{eq:rec} 和 $\lambda_{j-s+1}\le r+E$，本层至少比 $z_{s-1,k}$ 多 $g/4$。前一层也不能已全部到达，因为 $r-2b+g/4>r+E$。归纳完成。由 $\num{P_s}\le2r\le8gm$ 得 \eqref{eq:delay}。
+
+对 $40m\le n\le l$，在 $F_{j-1}\setminus F_{j-1-n}$ 中，至少有 $nr-2E$ 个点在 $n$ 步内到达 $A$，取 $s\le n$ 的全部 $P_s$ 即可。令 $n=l-1$，再加上 $R_{l,0}$ 可知
+\begin{equation}
+ \num{\{x\in F_{j-1}:\dist(x,A)\le l-1\}}\ge(l-1)r+z-8E. \label{eq:pack}
+\end{equation}
+\trail{\lean{Bands}、\lean{Direct}、\lean{Delay} 与 \lean{Pack}。}
+
+\newpage
+\section{第一次反向计数}
+任取达到最大损失的位置 $j$。写 $S=S_j,\ Y=T_{j+1}$，记 $S$ 的低出度点集合为 $L$。有 $\num Y=a,\ \num S\ge r-2B$，且 $S$ 内最小出度至少为 $d$。由 \eqref{eq:low} 得 $\num L\ge(g-1)d+1\ge g$。
+
+\subsection{找出能由很多点到达的出口}
+在 $Y$ 中只保留被 $L$ 中少于 $t$ 个点漏掉的出口，所得集合记为 $Z$。每个低出度点漏掉的出口至多有 $2m^{19}$ 个，因为总出度至少为 $r$。所以
+\[
+          t\num{Y\setminus Z}\le2m^{19}\num L\le16m^{52},
+               \qquad \num{Y\setminus Z}\le w .
+\]
+在 \eqref{eq:pack} 中取 $l=H,\ u=t,\ e=b=B,\ E=10^5m^{28}$，目标与参数取为
+\[
+            A=\{x:\num{\out(x)\cap L}\ge t\},\qquad z=\num L-4t .
+\]
+由 $\num L\le\lambda_j\le r+B$ 及 $\num L\ge g$ 得 $2g/3\le z\le r$。每个 $P_1\setminus A$ 中的点至少有 $r-\lambda_j+\num L-t\ge z$ 个出邻点在 $P_1$。而 $A$ 中每个点都能走两步到达 $Z$ 中任一点，因为第一步有至少 $t$ 个低出度点可选，第二步漏掉指定出口的不足 $t$ 个。
+
+\subsection{在出口重新出发}
+从 $S,Z$ 重新出发，分层记为 $G_i$。每个 $S$ 内的点至多删掉 $w$ 条出边，故分层符合要求。取 $p=g-H$。式 \eqref{eq:pack} 数出的点都在 $F_{j-1}$ 中，且能在 $H+1$ 步内到达 $Z$ 中任一点。它们和 $G_p$ 不交。事实上，$S$ 和 $F_{j-1}$ 不交，而 $G_p\setminus S$ 中的点都能从 $Z$ 在 $p-2$ 步内到达。若相交，就有长度至多为 $H+1+p-2=g-1$ 的正长度闭游走。因此由 $8E\le t$ 及 $N\le(g-1)r$ 得
+\begin{equation}
+                    \num{G_p}+\num L\le pr+5t . \label{eq:weak}
+\end{equation}
+由 $S,Z$ 的大小知 $\num{G_1}+t\ge a,\ \num{G_2}+t\ge2a$。用 \eqref{eq:trial} 得 $\num{G_p}\ge pa-20m^{30}$，所以
+\begin{equation}
+                             \num L\le gd+\varepsilon . \label{eq:cap}
+\end{equation}
+因此在\textbf{每个}达到最大损失的位置，都能用 \eqref{eq:amin}。其中至少 $g-2\varepsilon$ 个点的内部出度为 $d$，它们必须指向全部 $r-d$ 个出口。
+
+\subsection{新分层的每个前缀}
+由 \eqref{eq:low} 和 \eqref{eq:weak} 又有 $\num{G_p}\le pa+5t$。以后用 $F$ 表示这组新分层。对 $2\le i\le\lfloor g/2\rfloor+1$ 有
+\begin{equation}
+                      ia-20m^{30}\le f_i\le ia+40m^{30}. \label{eq:close}
+\end{equation}
+下界对 $i=0,1$ 也成立。若上界在某处失败，就在该处用 \eqref{eq:trial} 上调 $U=40m^{30}$，从而 $f_p\ge pa+20m^{30}>pa+5t$，矛盾。
+\trail{\lean{ExitSet}、\lean{FirstBand} 与 \lean{Almost}。}
+
+\newpage
+\section{用两次最小值找出连续的等号}
+选取 $i<j$，要求 $h=j-i\ge s_0$，并要求 $v=i,j$ 分别满足
+\begin{equation}
+ \begin{gathered}
+ s_0\le v+2\le L_0,\qquad v-1,v,v+1\ \text{都达到最大损失},\\
+             f_v-f_{v-k}\le kr\qquad(0\le k\le v).
+ \end{gathered}\label{eq:selected}
+\end{equation}
+特别地，$\lambda_v=\lambda_{v+1}=\lambda_{v+2}=a$。
+
+\subsection{斜率略大于 \texorpdfstring{$a$}{a} 的直线}
+分别取 $n=2s_0,5s_0$。在 $0\le w'\le n$ 中选使 $10f_{w'}-(10a+1)w'$ 最小的 $w'$。和 $n$ 处的值比较，由 \eqref{eq:close} 得 $n-w'\le600m^{30}$。且每个 $0\le k\le w'$ 都有
+\begin{equation}
+                     10(f_{w'}-f_{w'-k})\le10ka+k . \label{eq:record}
+\end{equation}
+因 $r\ge a+1$，每个末段的大小都至多为其长度的 $r$ 倍。另外 $f_{w'}\le(L_0+1)r$。在 \eqref{eq:history} 中取
+\[
+ j=w',\quad l=H+6,\quad u=\lfloor g/4\rfloor,\quad b=K,\quad e=0 .
+\]
+由 \eqref{eq:histstep}，将末端从 $w'$ 前移一至三层，长度至多为 $H+3$ 的末段至多多出 $3K\le B$ 个点。因此 $w'-1,w'-2,w'-3$ 都合格，最后三层大小都至少是 $a$。将 $k=3$ 代入 \eqref{eq:record}，三层合计至多为 $3a+3/10$，由整数性，每一层都恰有 $a$ 个点。
+
+令 $v=w'-2$。对 $k\ge1$，从 \eqref{eq:record} 的 $k+2$ 版本减去最后两层，用 $(k+2)/10\le k$ 得 $f_v-f_{v-k}\le kr$。这就给出了 \eqref{eq:selected} 中所需的两个位置，而且它们相距至少 $s_0$。
+
+\subsection{从等号处向前扩展}
+对选出的位置 $v$，只要 $f_v+na+tr\le gr$，就有
+\begin{equation}
+                        f_{v+n}-f_v\ge na .\label{eq:tail}
+\end{equation}
+若在 $v+n=k+1$ 首次失败，记 $e'=f_k-f_v-(k-v)a\ge0$。则 $\lambda_{k+1}+e'<a,\ f_k+tr\le gr$。用首次失败前的下界及 \eqref{eq:selected}，知 $k$ 处任意末段大小至多是其长度的 $r$ 倍再加 $e'$。由第 5 节检验，$k$ 合格，矛盾。同一论证也适用于普通分层的 $v=0$，只需先检验到第 $H+6$ 层。
+
+最后从 $W_1=T_j$ 出发，令 $W_{k+1}=W_k\cup\out(W_k)$。由 \eqref{eq:tail} 得
+\begin{equation}
+ \num{F_{j-1}\setminus F_i}\ge(h-1)a,\qquad \num{W_{g-h}}\ge(g-h)a .\label{eq:forward}
+\end{equation}
+第一式用 $j\le L_0$ 和 \eqref{eq:close} 检验余量。第二式先由逐层前驱性质得 $W_k$ 包含 $T_j,\ldots,T_{j+k-1}$，用 $\num{T_j}=a$ 及 $j$ 处的 \eqref{eq:tail} 验证到 $H+6$。又 $h\ge t$，可继续到 $g-h$。
+\trail{\lean{Records} 与 \lean{ExactTail}。}
+
+\newpage
+\section{排除向前缀返回的边}
+在当前这组分层中，设 $u\le L_0$ 是达到最大损失的任意位置。记
+\[
+         A_u=\{x\in S_u:d_{S_u}^+(x)=d\},\qquad P=F_{u-1}.
+\]
+每个 $A_u$ 中的点都向 $T_{u+1}$ 的每个点发边。下面证明
+\begin{equation}
+                \dist(x,A_u)\le g-M\qquad(x\in F_u). \label{eq:fast}
+\end{equation}
+
+\subsection{从三个部分到达同一个集合}
+当 $x\in S_u$，由 \eqref{eq:cap} 和 \eqref{eq:amin} 立即得到 \eqref{eq:fast}。后者还给出 $\num{A_u}\ge g-2\varepsilon$。
+
+当 $x\in P$，注意 $100\num P\le g^2$，这由 \eqref{eq:close}、$r\le4gm$ 和 $L_0=60000m^{30}$ 得到。在 $P$ 中没有边通向 $A_u$ 的点，至少有
+\[
+                    r-w-\lambda_u+\num{A_u}\ge3g/4
+\]
+个出邻点在 $P$ 中。因为它的保留边都指向 $F_u$，而 $T_u$ 中至少有 $\num{A_u}$ 个点不能选。
+
+从 $x$ 出发，在 $P$ 中逐步扩展。只要还没有一点能一步走到 $A_u$，就能在已经到达的点中找到一点向其中发送至多 $\num P/(g-25)<g/4$ 条边。这样再走一步至少多得到 $g/2$ 个点。由 $\num P\le g^2/100$，至多 $\lfloor g/4\rfloor+1$ 步便可到达 $A_u$。
+
+最后，当 $x\in T_u\setminus S_u$，由第 5 节的返回估计及 $\lambda_u\le r+B$，至多 $2B$ 步即可到达 $P$。加上上一段的步数后仍不超过 $g-M$。至此 \eqref{eq:fast} 已对 $F_u$ 的三部分全部证明。
+
+\subsection{用闭游走排除返回}
+对 $u<k\le L_0$，有
+\begin{equation}
+                           \out(T_k)\cap F_u=\varnothing . \label{eq:noback}
+\end{equation}
+否则取弧 $y\to x$，其中 $y\in T_k,\ x\in F_u$。从 $y$ 逐层追溯前驱，可得一条从 $T_{u+1}$ 中某个点 $z$ 到 $y$ 的 $k-u-1$ 步路径。由 \eqref{eq:fast}，$x$ 可在 $g-M$ 步内到达 $A_u$ 中一点，再从该点一步到达 $z$。把这些路首尾相接，得到正长度闭游走，总长度至多
+\[
+                    (g-M)+1+(k-u-1)+1<g ,
+\]
+矛盾。\qedmark
+
+\dispbox{\key{两个直接后果}在 $v=i,i+1,i+2,j$ 处，$v-1$ 都达到最大损失，所以 $S_v=T_v$。此外 $T_{i+2},\ldots,T_{j-1}$ 中的点都不能向 $F_{i+1}$ 发边。}
+\trail{\lean{FastPrefix} 与 \lean{NoBack}。}
+
+\newpage
+\section{第二次反向计数与最后一个顶点}
+这一次在选定的较晚位置 $j$ 用第 9 节，取
+\[
+ l=h=j-i,\qquad u=\lfloor g/4\rfloor,\qquad b=K,\qquad e=0,\qquad E=10^9m^{31}.
+\]
+由 \eqref{eq:selected}、$i\ge10,\ h+2\le L_0$ 和 $(h+2)K\le E$ 可知各条件成立。令 $A$ 为能一步走到 $A_j$ 的点集，$z=g-2\varepsilon$。每个 $P_1\setminus A$ 中的点在 $P_1$ 内至少有 $r-\lambda_j+\num{A_j}\ge z$ 个出邻点。
+
+\subsection{最外侧一层给出严格不等式}
+最外侧 $P_h=T_i$ 中至少有 $(g-1)d+1$ 个低出度点，因为 $\lambda_{i+1}=a$，可用 \eqref{eq:low}。由 \eqref{eq:direct}，$T_{i+1}$ 中的 $R_{h-1,0}$ 至少有 $g/2$ 个点。每个低出度点在 $T_i$ 中的出度至多为 $2m^{19}$，由 \eqref{eq:noback} 又不能向更早的层发边。因为 $\num{T_{i+1}}=a$，它必定有出邻点在 $R_{h-1,0}$ 中。故
+\begin{equation}
+                       \num{R_{h,0}}\ge(g-1)d+1 .\label{eq:outer}
+\end{equation}
+$R_{h,0}$ 中每个点都能在 $h-1$ 步内到达 $A$，因而在 $h$ 步内到达 $A_j$。由 \eqref{eq:delay} 取 $s=h-1,\ k=1$，$T_{i+1}=P_{h-1}$ 中每个点也都能在 $h$ 步内到达 $A_j$。
+
+\subsection{中间的每个点都能及时到达}
+令 $Y=F_{j-1}\setminus F_{i+1}$。第 9 节取 $n=h-2$，知 $Y$ 中至少有 $(h-2)r-2E$ 个点能在 $h-2$ 步内到达 $A$。而由 $D_{h-1}$ 的界，$\num Y\le(h-2)r+E$。故例外点不超过 $3E$ 个。
+
+由 \eqref{eq:noback} 和分层性质，$Y$ 中的点只能向 $Y\cup T_j$ 发边。例外点与 $T_j\setminus A_j$ 的点数合计至多 $3E+r-g+2\varepsilon<r$。因此每点均可一步到达非例外点或直接到达 $A_j$，从而 $Y$ 中每个点都能在 $h$ 步内到达 $A_j$。
+
+\subsection{两个集合不交}
+令 $U=R_{h,0}\cup(F_{j-1}\setminus F_i)$，两部分不交。$U$ 中每个点都能在 $h+1$ 步内走到 $T_{j+1}$ 中的任一点。因此 $U$ 与 \eqref{eq:forward} 中的 $W_{g-h}$ 不交。否则从 $T_j$ 出发，至多走 $g-h-1$ 步即可进入 $U$。第一次走出 $T_j$ 时只能到 $T_{j+1}$，此后至多还剩 $g-h-2$ 步。接上返回路径就得到长度至多为 $g-1$ 的正长度闭游走。综上，由 \eqref{eq:forward} 和 \eqref{eq:outer} 得
+\[
+ \begin{aligned}
+ N&\ge\num{W_{g-h}}+\num U\\
+  &\ge(g-h)a+(h-1)a+(g-1)d+1=(g-1)r+1 .
+ \end{aligned}
+\]
+与反设矛盾，定理得证。\qedmark
+\trail{\lean{SecondBand}、\lean{AllAncestors} 与 \lean{WideExact}。}
+
+\newpage
+\section{怎样复核结论}
+\key{形式化证明}以下是代码中几个适合开始阅读的声明。文件均在 \lean{formal/CH/} 下。前八项属于 \lean{CH.Wide}，后四项属于 \lean{CH}。
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+文件 & 声明 & 对应的数学步骤\\
+\midrule
+\lean{WideCut} & \lean{no_cut} & 两个例外集合的切割估计\\
+\lean{Trial} & \lean{Book.boost} & 一次上调的增长下界\\
+\lean{Maximum} & \lean{optimum} & 最大正损失的选取\\
+\lean{FirstBand} & \lean{first_band} & 第一次反向计数\\
+\lean{Records} & \lean{selected_pair} & 两组连续等号\\
+\lean{NoBack} & \lean{no_return} & 排除向前缀返回的边\\
+\lean{AllAncestors} & \lean{Pair.exact_ancestors} & 第二次反向计数\\
+\lean{WideExact} & \lean{Setting.order} & 参数范围 \eqref{eq:scale} 内的严格界\\
+\lean{Polynomial} & \lean{polynomial_order} & 消去辅助参数 $m$\\
+\lean{Polynomial} & \lean{polynomial_cycle} & $N\le qr$ 时的有向圈\\
+\lean{Polynomial} & \lean{polynomial_ceiling} & 精确取整的圈长上界\\
+\lean{Polynomial} & \lean{subquadratic_ceiling} & 阶数的次二次充分条件\\
+\bottomrule
+\end{tabular}
+\end{center}
+使用项目指定的 Lean 4.36.0 和 Mathlib 版本，在 \lean{formal} 目录运行
+\begin{quote}\small\ttfamily
+lake exe cache get\\
+lake build\\
+lake env lean -DwarningAsError=true Audit.lean
+\end{quote}
+顶点集可为任意非空有限类型。出度按不同出邻点的个数计。围长假设排除所有长度小于 $g$ 的正长度闭游走。圈长结论要求回到起点之前各顶点互不相同。证明无需外部数值证书。
+
+\key{适用范围}例如令 $q=10^{384},\ r=10^{396},\ N=qr$，则 $r^{65}=N^{33}$，符合本定理。此时 $N/r^2=10^{-12}$。Shen \cite{Shen} 的一组充分条件为 $N\ge2r^2-3r+1$。本文不作优先权判断。
+
+这个证明需要 $r/g$ 增长得足够慢。第 6 节用小集合保留低出度点数的严格下界，第 12 节用 $100\num P\le g^2$ 保证及时到达。如果 $r$ 相对 $g$ 任意大，这两个步骤都需要新的论证。一般猜想仍未解决，尤其没有覆盖 $g=4$ 的一般情形。
+\input{references.tex}
+\end{document}

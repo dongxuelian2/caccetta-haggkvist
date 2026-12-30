@@ -1,0 +1,35 @@
+\usepackage[top=26mm,bottom=25mm,left=25mm,right=25mm]{geometry}
+\usepackage{amsmath,amssymb,mathtools,booktabs,enumitem,xcolor,needspace}
+\usepackage{fontspec}
+\setmainfont{texgyrepagella}[Extension=.otf,UprightFont=*-regular,
+ BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\definecolor{ink}{HTML}{152D3B}
+\definecolor{sea}{HTML}{006B65}
+\definecolor{pale}{HTML}{EAF5F3}
+\definecolor{slate}{HTML}{4E6570}
+\definecolor{ruleline}{HTML}{CAD9DB}
+\usepackage[unicode,colorlinks=true,linkcolor=sea,urlcolor=sea,citecolor=sea,
+ pdftitle={\PaperTitle},pdfauthor={Codex 研究草稿}]{hyperref}
+\ctexset{
+ section={format=\Large\heiti\color{ink}\raggedright,number=\arabic{section},
+ aftername=\quad,beforeskip=14pt,afterskip=7pt},
+ subsection={format=\large\heiti\color{sea}\raggedright,number=\thesection.\arabic{subsection},
+ aftername=\quad,beforeskip=11pt,afterskip=4pt}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.3pt plus 1pt minus 0.8pt}
+\setlist{itemsep=2pt,parsep=1pt,topsep=4pt,leftmargin=1.9em}
+\linespread{1.04}
+\allowdisplaybreaks[1]
+\raggedbottom
+\ifdefined\OverlayEdition\pagestyle{empty}\else\pagestyle{plain}\fi
+\newcommand{\key}[1]{{\color{sea}\heiti #1}\quad}
+\newcommand{\norm}[1]{\lvert #1\rvert}
+\newcommand{\out}{\mathcal N}
+\newcommand{\ee}{\mathbb E}
+\newcommand{\pos}[1]{\left(#1\right)_+}
+\newcommand{\qedmark}{\hfill{\color{sea}$\square$}}
+\newcommand{\dispbox}[1]{\par\medskip\begingroup\setlength{\fboxsep}{10pt}\noindent
+ \colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\par\endgroup\smallskip}
+\newcommand{\linecap}[1]{{\small\color{slate}#1\par}}

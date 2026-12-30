@@ -1,0 +1,336 @@
+% !TeX program = xelatex
+\documentclass[UTF8,zihao=-4,fontset=fandol,a4paper]{ctexart}
+\def\PaperTitle{用反向计数扩大精确范围}
+\def\FiniteEdition{1}
+\input{preamble.tex}
+\newcommand{\lean}[1]{{\small\ttfamily\color{sea}\detokenize{#1}}}
+\newcommand{\num}[1]{\lvert #1\rvert}
+\newcommand{\half}{\tfrac12}
+\begin{document}
+\color{ink}
+\thispagestyle{empty}
+{\color{sea}\heiti 有向图\quad / \quad Caccetta--H\"aggkvist 猜想\quad / \quad Lean 4 形式化证明}
+\par\vspace{10pt}
+{\fontsize{23}{32}\selectfont\heiti 用反向计数扩大精确范围\par}
+{\large\color{slate}末层的公共出口、到达出口的前驱与三次重新分层\par}
+\vspace{5pt}
+
+设 $G$ 是有 $N$ 个顶点的非空有限简单有向图，每点至少有 $r\ge1$ 个出邻点。记 $q=\lceil N/r\rceil$。Caccetta 和 H\"aggkvist \cite{CH} 猜想 $G$ 含有长度不超过 $q$ 的有向圈。本文证明如下范围内的精确结论。
+
+\dispbox{\key{定理}若 $G$ 的有向围长至少是整数 $g$，则
+\[
+     g\ge10^7,\quad 5r\le6g
+       \quad\Longrightarrow\quad N\ge(g-1)r+1 .
+\]
+\key{推论}若 $q\ge9\,999\,999$ 且 $5r\le6(q+1)$，则有长度至多 $q$ 的有向圈。一组只涉及 $N,r$ 的充分条件为
+\[
+        N>9\,999\,998r,\qquad 6N>(5r-7)r .
+\]}
+
+若没有这种圈，取 $g=q+1$，定理给出 $N>qr$，矛盾。对最后一组条件，由 $6N\le 6qr$ 得 $5r-7<6q$，再用整数性即可。
+
+\subsection*{为什么要沿反方向计数}
+前作《有向围长的两个有限范围定理》证明了 $g\ge480,\ r\le g$ 的情形。以下重点处理 $r=g+k$，其中 $0\le k\le g/5$。当一层有 $r-1$ 个顶点时，前一层可能既有圈又有圈外的点。我们只要求其中一部分顶点能一步到达下一层的每一点，把这部分记为 $A$，下一层记为 $Z$。
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth]
+\fill[sea!6,rounded corners=5pt](-0.46,-.8)rectangle(5.8,.8);
+\fill[slate!7,rounded corners=5pt](7.3,-.8)rectangle(12.7,.8);
+\foreach \x/\t in {0.2/$D_h$,1.45/$\cdots$,2.65/$D_2$,3.95/$D_1$,5.15/$A$,7.98/$Z$,9.06/$T'_2$,10.27/$\cdots$,11.95/$T'_L$}
+ \node at (\x,0) {\t};
+\foreach \a/\b in {0.66/1,1.92/2.16,3.12/3.5,4.4/4.78,8.31/8.63,9.54/9.85,10.75/11.38}
+ \draw[sea,->,line width=.9pt] (\a,0)--(\b,0);
+\draw[sea,->,line width=1pt](5.51,0)--(7.62,0);
+\node[sea,above,font=\small] at (6.55,.05){全部};
+\node[slate,font=\small] at (2.66,-.52){在原有各层中倒推};
+\node[slate,font=\small] at (10,-.52){从出口重新向前分层};
+\end{tikzpicture}
+\end{center}
+\linecap{左侧按最少还需几步到达 $A$ 分组。若 $h+L=g-1$，两侧有公共顶点就会出现长度小于 $g$ 的正长度闭游走。因此这两部分可以相加。}
+
+反向计数第一次只把新分层的总误差压到 $k+10000$。这已经足以找到连续两个最小层。第二次将误差压到 $10000$，迫使连续四层达到最小值。第三次没有误差，最后相加恰好多出一个顶点。
+\vfill
+\linecap{Codex 推导与整理。定理的形式化证明见 \lean{CH.reverse_order}。一般猜想仍有未覆盖的参数。本文未经同行评议。}
+\newpage
+\input{basic-zh.tex}
+
+\newpage
+\section{整数计数中的删减}
+此后 $\num X$ 表示顶点个数。取 $g\ge10^7$，$g\le r\le6g/5$，设 $c=1/2+1/g$。给每个顶点质量 $1/r$。在非空诱导子图 $W$ 内，取 $X\subseteq M\subseteq Q\subseteq W$。只有 $M$ 中的点能向 $X$ 发边，只有 $Q$ 中的点能向 $M$ 发边。若 $W\setminus M,M\setminus X,X$ 三部分的内部出度下界分别为 $r,t,p$，其中 $1\le t,p\le r$，则
+\begin{equation}
+ H\le c\num W/r+\num Q/r+\num M/t+\num X/p . \label{eq:cut}
+\end{equation}
+这里的内部出度指向 $W$ 的出度。把 $W\setminus Q,Q\setminus M,M\setminus X,X$ 当成四层，标记最后两层，代入第 2 节即可。各项也可以用上界代替。
+
+\subsection{删减引理}
+设 $\num M\le8r,\ \num Q\le15r$，非负整数 $v,e,u$ 满足
+\begin{equation}
+ v\le r,\quad e\le0.7g,\quad \num X\le r+v+e,\quad
+ \num W/r+e+u\le0.99g. \label{eq:room}
+\end{equation}
+则三部分的出度下界不可能分别为 $r,r-u,v+2$。若 $v\ge10$，可把最后一个条件换为 $\num W/r\le0.65g,\ e+u\le1.2g,\ u\le0.5g$。两种情形都允许中间部分的某些点用向 $W\setminus X$ 发出至少 $4000$ 条边来代替原条件。
+
+\key{证明}当 $v\le3$ 时 $\num X<2K$，否则 $\num X<4K$。按第 1 节依次取出内出度至多为 $d$ 的点，两种情形分别取 $d=1,3$。由于 $v+2>d$，必有 $W\setminus X\ne\varnothing$。仅保留 $X$ 中最早取出的 $a=\max(0,\num X-r+u+4000)$ 个点。中间部分仍有至少 $4000$ 个邻点，顶层保留下来的点损失至多 $d$ 个出邻点。若 $v\ge1$，在 \eqref{eq:cut} 中取 $t=4000,\ p=v+2-d\ge2$。末项至多
+\[
+ \frac{v+e+u+4000}{v+2-d}\le 2003+\frac{e+u}{2}.
+\]
+当 $v\ge10$ 时分母至少是 $9$，可把右侧的 $2$ 换成 $9$。
+
+\key{当 $v=0$}保留点都有边指向 $W\setminus X$ 或较早取出的点。任选这样的出邻点为父节点，以 $W\setminus X$ 为深度零。只给有孩子且深度为奇数的保留点各加一单位质量。每个加重点都能配对一个不同的偶数深度孩子，故增加至多 $a/2$。在第 2 节的辅助图中，深度一的点有下降边，其他保留点能在一至两步内到达加重的父节点或祖父节点。因此可以保留前三项，仅把末项换成 $a/2$。
+
+在 \eqref{eq:room} 下得到 $H\le0.495g+1+15+8r/4000+2003<g/2-25$。用替代条件时把 $0.495g$ 换为 $0.325g+1.2g/9$，仍然矛盾。\qedmark
+\newpage
+\section{前向分层和返回点}
+记 $k=r-g$，并固定
+\[
+ h=\lfloor0.215g\rfloor,\quad L=g-1-h,\quad J=\lfloor0.22g\rfloor,\quad
+ E=k+10000\le0.201g .
+\]
+取 $F_0=\varnothing$，$F_1$ 非空，$F_{i+1}=F_i\cup\out(F_i)$ 对 $i\ge1$ 成立，其中 $\out$ 表示所有出邻点的并。记 $T_i=F_i\setminus F_{i-1},\ f_i=\num{F_i}$。负下标的集合视为空集。每条边至多使层号增加一。从某点 $x$ 的出邻域开始，就得到从 $x$ 走一至 $i$ 步能到达的点集。
+
+\subsection{每步至少增加多少}
+若 $f_1\ge r-1$，则
+\begin{equation}
+ f_i\ge i(r-1)\qquad(1\le i\le L). \label{eq:low}
+\end{equation}
+若在 $j+1$ 首次失败，令 $v=f_j-j(r-1)$，则 $0\le v<r$ 且 $\num{T_{j+1}}\le r-v-2$。取 $W=F_j$，$X,M,Q$ 依次为最后一层、两层和三层，层数不足时取整个前缀。它们的大小分别至多为 $r+v,2r+v,3r+v$。每个顶层点向 $W$ 至少发出 $v+2$ 条边。由 $f_j/r\le j+1$，在第 3 节取 $e=u=0$ 即得矛盾。
+
+\key{接近下界时的各层}若 $0\le E_0\le E$ 为整数且 $f_L\le L(r-1)+E_0$，则
+\begin{equation}
+ \num{T_i}\ge r-1,\qquad
+ P_s:=\sum_{i=1}^s(\num{T_i}-r+1)\le E_0\quad(1\le i,s\le L).
+ \label{eq:tight}
+\end{equation}
+先证 $f_p\le p(r-1)+E_0$ 对每个 $p\le L$ 成立。若某处违反，从该处起把下界提高 $E_0+1$。在此后首次失败时，令 $v$ 为当前大小超过新下界的部分。重复上一段，用 $e=E_0+1$ 即可，因为三个集合的上界只需各加 $e$，而 $f_j/r\le0.785g+2$，故 \eqref{eq:room} 仍成立。这与 $L$ 处的上界矛盾。现在若某层 $T_{j+1}$ 至多有 $r-2$ 个点，用已得上下界，在 $F_j$ 取 $v=u=0,e=E_0$ 又得矛盾。求和即得 \eqref{eq:tight}。
+
+\subsection{至多二百个点能返回}
+以下局部论证只要求 $1\le j\le0.64g$，$f_j\le(j+2)r$，$\num{T_j}\le r+100$，末三层合计至多 $5r$。记 $T=T_j$，$Z=T_{j+1}$，$P=F_{j-1}$。令 $S$ 是 $T$ 中无法在 $F_j$ 内走到 $P$ 的点。则 $S\ne\varnothing$ 且 $\num{T\setminus S}\le200$。
+
+当 $j=1$ 时显然。否则若能返回的点至少有 $200$ 个，按到 $P$ 的距离由小到大保留前 $200$ 个，删掉 $T$ 中其余的点。所留点向剩余部分至少发出一条边，前一层每点至少保留 $100$ 个出邻点。在 \eqref{eq:cut} 中取 $t=100,p=1$，得到
+$H\le0.32g+3+15+5r/100+200<g/2-25$。若整个 $T$ 不足 $200$ 个点且都能返回，保留全层也得到同样的矛盾。
+
+\newpage
+\section{公共出口和每次少一个点的代价}
+沿用上节的局部条件，并设 $\num Z=r-1$。从 $S$ 发出的边只能指向 $S\cup Z$，故每点在 $S$ 内至少有一个出邻点，且 $\num S\ge g$。令 $A$ 为在 $S$ 中恰有一个出邻点的那些点。每个 $A$ 中的点都向 $Z$ 的每一点发边。
+
+\subsection{多少个点共享出口}
+给 $S$ 中每点质量一，并在 $A$ 中各点的内部出邻点上各加一单位质量，重复的邻点只加一次。每个内部出度为一的点都向质量为二的点发边。其余点的出质量也至少为二。由 $K=g-25$ 的有效性，
+\begin{equation}
+ \num S+\num A\ge2g-50,\qquad d:=\num{T\setminus A}\le2k+250 .
+ \label{eq:many}
+\end{equation}
+每个 $x\in S$ 都能在 $h$ 步内走到 $A$。否则在 $S$ 内从 $x$ 开始走，直到第 $h$ 步所有到达的点都有至少两个内部出邻点。已到达的闭球是 $S\setminus A$ 的子集，点数小于 $g$，不含有向圈，故其中有一点在球内没有出邻点。每步至少增加两个新点。于是 $1+2h\le d$，矛盾。
+
+\key{内部出度小的点}从 $S$ 中不断删去没有内部入边的点，不会破坏其余点至少有一个内部出邻点的性质。最后剩下一个非空集合 $C$，其中每个顶点都有内部入边和出边，故 $\num C\ge g$。对 $x\in C$，从 $x$ 反向在 $C$ 内走至多 $g-2$ 步，计入 $x$，至少遇到 $g-1$ 个不同点。理由是只要反向闭球小于 $g$，它就无圈，必有一点的前驱在球外。这些点都不能是 $x$ 的出邻点，因而
+\begin{equation}
+ a_x:=\num{\out(x)\cap S}\le\num S+1-g. \label{eq:small}
+\end{equation}
+再从 $x$ 在 $S$ 内正向走一至 $t$ 步。第一步有 $a_x$ 个点，以后只要总数小于 $g$，同样利用无圈性，每步又增加至少一点。因此至少能到达 $\min(g,a_x+t-1)$ 个点。
+
+\subsection{什么情况下必须扣掉一个点}
+对任意分层，若 $1\le j\le n=\lfloor g/2\rfloor$ 且
+\begin{equation}
+ f_j-f_{j-i}\le ir\quad(1\le i\le j),\qquad \num{T_{j+1}}=r-1 ,
+ \label{eq:event}
+\end{equation}
+就称 $j$ 满足条件 \eqref{eq:event}。任取 $1\le b\le\min(f_1,r)$，对 $1\le t\le n+1$ 都有
+\begin{equation}
+ f_t\ge b+(t-1)r-\#\{1\le j<t:\text{条件 \eqref{eq:event} 成立}\}. \label{eq:trial}
+\end{equation}
+若在 $j+1$ 首次失败，令 $a$ 为右边在 $j$ 处的值，$v=f_j-a$。每步目标增加至多 $r$，故末 $i$ 层合计至多 $ir+v$，且 $0\le v<r$。顶层向 $F_j$ 内的出度至少是 $v+1$。若 $v>0$，用第 3 节的参数 $(v-1,1,0)$ 代替 $(v,e,u)$ 就矛盾。若 $v=0$ 且下一层至多 $r-2$ 个点，用 $(0,0,0)$ 又矛盾。因此 $v=0$ 且下一层正好 $r-1$ 个点。此时 \eqref{eq:event} 成立，\eqref{eq:trial} 已减去一，不会失败。
+
+\newpage
+\section{把扣除项分摊给所有起点}
+从现在起反设 $N\le(g-1)r$。本节证明某个分层在 $J\le j\le n$ 满足条件 \eqref{eq:event}。反设所有满足条件的位置都早于 $J$。对每次出现的 \eqref{eq:event}，第 4 节的局部条件都成立。把各次在 \eqref{eq:small} 中得到的集合 $C$ 取并，记为 $Y$。
+
+\subsection{同一分层内没有重复扣除}
+取 $t=m,n$。从 $x$ 的出邻域开始分层，记 $B_t^+(x)$ 为走一至 $t$ 步能到达的点集，其大小为 $b_t^+(x)$。这里的球不计起点，大小按顶点数计算。每次扣掉一个点时，该层至少有 $g$ 个点属于 $Y$。一个分层的各层不交，故由 \eqref{eq:trial} 取 $b=r$ 得
+\begin{equation}
+ b_t^+(x)\ge tr-\num{B_J^+(x)\cap Y}/g . \label{eq:debit}
+\end{equation}
+对 $x\in Y$，另取见证它的 $S,Z,C$。由 $\num S\le r$ 和 \eqref{eq:small}，$a_x\le k+1$。从 $\out(x)\setminus S\subseteq Z$ 重新分层。第一层至少有 $r-a_x$ 个点。由 \eqref{eq:trial}，前 $t$ 层合计至少有 $tr-a_x-(J-1)$ 个点。它们都不在 $S$ 内。否则由交点向前走至多 $h$ 步可到 $A$，再走一步能返回出发的出口。这会给出长度至多 $(t-1)+h+1<g$ 的正长度闭游走。
+
+再加上在 $S$ 内可以到达的 $a_x+t-1$ 个点，得到 $b_t^+(x)\ge tr+t-J$。因此可以把 \eqref{eq:debit} 统一加强为
+\begin{equation}
+ b_t^+(x)\ge tr+(t-J)\mathbf 1_Y(x)-\num{B_J^+(x)\cap Y}/g .
+ \label{eq:balance}
+\end{equation}
+
+\subsection{不同起点之间交换计数}
+对任意 $y$，记 $b_J^-(y)$ 为一至 $J$ 步能到达 $y$ 的起点数。因 $g-1-J\le L$，式 \eqref{eq:low} 及互补半径的球不交给出
+\[
+ b_J^-(y)\le(g-1)r-1-(g-1-J)(r-1)< g(m-J).
+\]
+最后一个不等式用 $r\le1.2g$ 和 $J\le0.22g$。把 \eqref{eq:balance} 对所有起点求和，末项的分子之和恰好是 $\sum_{y\in Y} b_J^-(y)$。因此两个半径都满足 $\sum_x b_t^+(x)\ge Ntr$。两式相加，与式 \eqref{eq:pair} 矛盾。
+
+\key{选定位置的前一层}于是存在 $J\le j\le n$ 满足 \eqref{eq:event}。并且 $r-1\le\num{T_j}\le r$。上界是直接的。若 $\num{T_j}=r-v-2$，$v\ge0$，则 $\num{T_{j-1}}\le r+v+2$，末两层和三层也分别至多为 $3r,4r$，这里均以 $F_{j-1}$ 为前缀。在这个前缀上取 $e=2,u=0$ 用第 3 节即得矛盾。
+\newpage
+\section{在早先各层中倒推}
+下面的计数要用三次。设 $J\le j\le0.64g$，并要求
+\begin{equation}
+\begin{gathered}
+ f_j\le jr+E,\quad f_j-f_{j-s}\le sr+E\quad (1\le s\le j),\\
+ r-1\le\num{T_j}\le r,\quad \num{T_{j+1}}=r-1,\quad \num{T_{j-1}}\le r+100 .
+\end{gathered}\label{eq:site}
+\end{equation}
+仍用 $P,T,Z,S,A,d$ 的记号，另记 $B=T_{j-1}$。第 4 节的局部条件在 $j$ 和 $j-1$ 处均成立。令 $U_i$ 为 $P$ 中能在至多 $i$ 步内走到 $A$ 的点，要求最后一步之前一直在 $P$ 内。令 $U_0=\varnothing,\ D_i=U_i\setminus U_{i-1},\ u_i=\num{U_i}$。每条边只上升至多一层，故 $U_i$ 包含在 $P$ 的末 $i$ 层内。
+
+\subsection{开始两步}
+有 $D_1\subseteq B$，而且
+\begin{equation}
+ \num{D_1}\ge r-d-20,\qquad \num{B\setminus U_2}\le200 .
+ \label{eq:two}
+\end{equation}
+若第一式失败，考虑 $P\setminus D_1$。这个集合包含非空的 $F_{j-2}$。$B$ 中剩下的点不能向 $A$ 发边，故仍有至少 $r-d-\num{D_1}\ge21$ 个内部出邻点。倒数第二层的点至少保留 $r-\num{D_1}\ge21$ 个。以 $P$ 的末两层的剩余部分为顶层，再往前一层和两层分别扩成 $M,Q$，仍只取留下的点。由 \eqref{eq:site}，$\num X\le3r,\num M\le4r,\num Q\le5r$。在 \eqref{eq:cut} 中取 $t=r,p=21$，得
+\[
+ H\le0.32g+3+5+4+3r/21<g/2-25,
+\]
+矛盾。于是 $\num{B\setminus D_1}\le d+120$。任一 $B\setminus U_2$ 中的点都不能向 $A$ 或 $D_1$ 发边。由 $2d+120<r$，它必向 $F_{j-2}$ 发边。应用第 4 节的返回点估计，得第二式。
+
+\key{当 $\num T=r-1$ 时}此时还有更强的下界
+\begin{equation}
+                  \num{D_1}\ge g . \label{eq:better}
+\end{equation}
+在 $B$ 中用第 4 节取得非空集合 $S_0$，其中的点只向 $S_0\cup T$ 发边。因 $\num T=r-1$，每点都有内部出邻点。由 \eqref{eq:small}，至少有 $g$ 个点在 $S_0$ 中的出度至多为 $\num{S_0}+1-g\le k+101$。它们都必须向 $A$ 发边，否则出度至多为 $k+101+d<r$。
+
+\subsection{需要倒推的步数}
+设 $\num{D_1}\ge r-\mu$，对每个 $2\le i\le h$，存在 $\epsilon_i\in[0,E]$ 使得
+\begin{equation}
+ f_j-f_{j-i-2}\le(i+2)r+\epsilon_i,\quad
+ j+\mu+\epsilon_i\le0.98g,\quad
+ \mu+\epsilon_i\le0.45g . \label{eq:fit}
+\end{equation}
+下一节证明
+\begin{equation}
+ u_h\ge\num{D_1}+(h-1)(r-1)-11\num{B\setminus U_2}. \label{eq:reverse}
+\end{equation}
+
+\newpage
+\section{控制回边造成的重复损失}
+令 $c_i=\num{B\cap D_{i+1}}$，$\alpha_i=10\mathbf1_{\{c_{i+1}>0\}}$。断言
+\begin{equation}
+           \num{D_i}\ge r-1-c_i-\alpha_i\qquad(2\le i\le h). \label{eq:step}
+\end{equation}
+各 $B\cap D_{i+1}$ 互不相交，且都在 $B\setminus U_2$ 内。又有 $\alpha_i\le10c_{i+1}$。因此损失之和至多为 $11\num{B\setminus U_2}\le2200$，求和即得 \eqref{eq:reverse}。
+
+\subsection{第一次失败时还剩下多少点}
+若在 $i$ 处首次失败，写 $\num{D_i}=r-2-c_i-v$，则 $v\ge\alpha_i$。由先前各步和总损失上界，$u_i\ge i(r-1)-\mu-2201-v$。已知 $U_{i+s}$ 包含在 $P$ 的末 $i+s$ 层内，故
+$u_{i+s}+\num T\le f_j-f_{j-i-s-1}$。代入 \eqref{eq:site} 和 \eqref{eq:fit}，减去 $u_i$ 及 $\num T\ge r-1$ 后得到
+\begin{align*}
+ \num{D_{i+1}}&\le r+v+e,\qquad e=i+\mu+\epsilon_i+2202,\\
+ u_{i+s}-u_i&\le sr+v+i+\mu+E+2202\qquad(s=2,3).
+\end{align*}
+在第 3 节取以下四个集合，图中的边依然按原方向计算。
+\[
+\begin{aligned}
+ W&=P\setminus(U_i\cup(B\cap D_{i+1})), & X&=D_{i+1}\setminus B,\\
+ M&=W\cap(U_{i+2}\cup B),&
+ Q&=W\cap(U_{i+3}\cup B\cup T_{j-2}).
+\end{aligned}
+\]
+从 $P$ 中有边到 $U_s$ 的点都在 $U_{s+1}$ 内，能到 $B$ 的点只能在 $B\cup T_{j-2}$ 内。因此只有 $M$ 能向 $X$ 发边，只有 $Q$ 能向 $M$ 发边。由上式及 \eqref{eq:site}，$\num M\le8r,\ \num Q\le15r$。又 $W$ 包含 $F_{j-i-2}\ne\varnothing$，并且 $\num W\le f_j-\num T-u_i\le(j-i+2)r$。
+
+\subsection{分别检查三部分的出度}
+$W\setminus M$ 内的点仍有至少 $r$ 个内部出邻点。$X$ 中的点在 $B$ 之前，不能向 $T$ 发边，且无法向 $U_{i-1}$ 发边。它们至多损失 $\num{D_i}+c_i$，仍有至少 $v+2$ 个内部出邻点。$M\setminus X$ 内的点不能向 $U_i$ 发边，若还不在 $B$ 中，则至多损失 $c_i$。
+
+对 $B\cap W$ 要再考虑指向 $T\setminus A$ 的边。若 $c_{i+1}=0$，它们不能向 $X$ 发边，否则到 $A$ 的距离恰为 $i+2$。所以即使删去整个 $X$，仍有 $r-d-c_i\ge4000$ 个出邻点。取 $u=c_i$，则 $\num W/r+e+u\le j+\mu+\epsilon_i+2404<0.99g$。
+
+若 $c_{i+1}>0$，取 $u=d+c_i$。这时 $v\ge10$，$\num W/r\le0.65g$，$u\le0.5g$，而 $e+u\le1.2g$。两种情形均有 $e\le0.7g$，故均与第 3 节的删减引理矛盾。\qedmark
+
+\newpage
+\section{从公共出口重新分层}
+从 $Z$ 开始新分层，记为 $G_1=Z,\ G_{s+1}=G_s\cup\out(G_s)$。每个 $S\cup U_h$ 中的点至多走 $h$ 步就能到 $A$，再走一步可到 $Z$ 的任何点。若 $G_L$ 遇到 $S\cup U_h$，则有长度至多 $(L-1)+h+1=g-1$ 的正长度闭游走。因此 $G_L,S,U_h$ 两两不交。由 \eqref{eq:reverse} 和 $N\le(g-1)r$ 得
+\begin{equation}
+ \num{G_L}\le(g-1)r-\num S-\num{D_1}-(h-1)(r-1)+11\num{B\setminus U_2}.
+ \label{eq:restart}
+\end{equation}
+
+\subsection{第一次重新分层}
+在第 6 节给出的位置上，式 \eqref{eq:event} 保证 \eqref{eq:site}，其中 $\num B\le r+1$。取 $\mu=d+20$ 和 $\epsilon_i=0$。由 $j\le g/2$、$d\le2k+250$，式 \eqref{eq:fit} 成立。联合 \eqref{eq:many}、\eqref{eq:two} 得到
+\[
+ \num S+\num{D_1}\ge \num S+\num A+r-\num T-20\ge2g-70 .
+\]
+故 $\num{G_L}\le L(r-1)+k+10000$。为简化记号，下文用 $F_i,T_i$ 代替这个新分层及各层的差集。由式 \eqref{eq:tight}，令 $e_i=\num{T_i}-(r-1)\ge0$，则 $P_s=\sum_{i\le s}e_i$ 非减且 $P_L\le E$。
+
+\subsection{为什么有两个连续最小层}
+取满足 $e_j=e_{j+1}=0,\ e_{j-1}\le100$ 的第一个 $j\ge J$。这样的位置存在，且 $j\le J+2E+2\le0.64g$。确实，在尚未找到这样一对的区间 $[J,s]$ 内，把从 $J$ 起的不相交相邻两项配成对。若两项之和为正，就已贡献至少一。若都是零，它们前面一项大于 $100$，可以再贡献一。这些前项互异，即使它本身已被配对，最多也只需贡献二。故
+\[
+          s\le J+2P_s\qquad(0\le s<j).
+\]
+若找不到这样的位置，取 $s=J+2E+2$ 就会与 $P_s\le E$ 矛盾。
+
+\subsection{第二次重新分层}
+此时 $\num T=\num Z=r-1$，故 \eqref{eq:better} 给出 $\num{D_1}\ge g$。取 $\mu=k,\ \epsilon_i=E-P_{j-i-2}$。由 $P_j\le E$，末 $i+2$ 层的总超额不超过 $\epsilon_i$。再用上段的不等式，
+\[
+ j+k+\epsilon_i \le (j+i+J+2)/2+k+E \le0.98g .
+\]
+同时 $k+\epsilon_i\le0.45g$，满足 \eqref{eq:fit}。由 $\num S\ge r-1-200$ 及 \eqref{eq:restart}，再次从出口开始的新分层满足 $\num{G_L}\le L(r-1)+10000$。
+
+\newpage
+\section{最后一个顶点}
+再把新分层记为 $F_i,T_i$。由式 \eqref{eq:tight}，至多有 $10000$ 层的大小异于 $r-1$。区间 $[J,\lfloor0.24g\rfloor]$ 内有多于 $10000$ 个互不相交的四项段，故可以找到
+\[
+    \num{T_{j-2}}=\num{T_{j-1}}=\num{T_j}=\num{T_{j+1}}=r-1 .
+\]
+
+\subsection{排除中间两层的回边}
+取 $s=j-1$ 或 $s=j$。从第 $s-1$ 层取第 5 节的集合 $A_0$，其每个点都向 $T_s$ 的每个点发边。记 $P_0=F_{s-2}$，以及 $a=\lfloor0.58g\rfloor$。我们证明每个 $P_0$ 内的点都能在 $a$ 步内到达 $A_0$。
+
+若有 $x$ 不能，在 $P_0$ 中从 $x$ 出发走至多 $b$ 步，令所得闭球为 $R_b$。对 $b<a$，$R_b$ 中没有向 $A_0$ 发边的点。每点因此至少有 $r-2k-250$ 个出邻点在 $P_0$ 内。由 $K$ 的有效性，$R_b$ 中有一点在 $R_b$ 中的出度至多 $\num{R_b}/K$。又 $\num{P_0}\le 0.24gr+10000$，故
+\[
+ \num{R_{b+1}\setminus R_b}\ge r-2k-250-\num{P_0}/K>g/2 .
+\]
+这给出 $\num{P_0}>ag/2$，而 $ag/2>0.24gr+10000$，矛盾。
+
+每个 $F_{s-1}$ 的点都有一个留在其中的出邻点，因为 $\num{T_s}=r-1$。在 $T_{s-1}\setminus A_0$ 内连续行走，至多 $2k+250$ 步必到 $P_0\cup A_0$，否则就在不足 $g$ 个点内得到有向圈。于是每个 $F_{s-1}$ 中的点都能在 $a+2k+251$ 步内到达 $T_s$ 的任何一点。若有一条从 $T_s$ 返回 $F_{s-1}$ 的边，就有长度至多 $a+2k+252<g$ 的闭游走，矛盾。
+
+\subsection{第三次重新分层}
+回到第 $j$ 层。没有回边给出 $S=T_j$，同时 $B\setminus U_2=\varnothing$，因为第 7 节证明了其中每个点都向 $F_{j-2}$ 发边。由 \eqref{eq:better} 可取 $\mu=k$，再取 $\epsilon_i=10000$，由 $j\le0.24g$ 可知 \eqref{eq:fit} 仍成立。因此
+\[
+     u_h\ge g+(h-1)(r-1).
+\]
+最后从 $Z$ 开始，式 \eqref{eq:low} 给出 $\num{G_L}\ge L(r-1)$。把三个互不相交的集合相加，
+\[
+ \begin{aligned}
+ N&\ge \num{G_L}+\num{T_j}+\num{U_h}\\
+  &\ge L(r-1)+(r-1)+g+(h-1)(r-1)\\
+  &=(g-1)r+1 .
+ \end{aligned}
+\]
+与反设矛盾。这也解释了为什么最后一次必须把误差完全消去。\qedmark
+\newpage
+\section{形式化证明与适用范围}
+\key{对应关系}代码在 \lean{formal/CH/} 中。下表前八个定理属于 \lean{CH.Reverse} 命名空间，最后三个属于 \lean{CH}。表中只列若干适合开始阅读的文件，依赖关系由 Lean 自动检查。
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+文件 & 定理 & 对应的数学步骤\\
+\midrule
+\lean{ReverseCut} & \lean{Hyp.cut} & 第 3 节的整数删减\\
+\lean{TightList} & \lean{Hyp.tight} & 末端接近下界时各层的超额\\
+\lean{Trap} & \lean{Trap.many} & 共享全部出口的点数\\
+\lean{Late} & \lean{Hyp.late_event} & 交换端点，确定可倒推的位置\\
+\lean{FirstTwo} & \lean{Site.improved} & 至少 $g$ 个直接前驱\\
+\lean{ReverseStep} & \lean{Site.up_count} & 式 \eqref{eq:reverse} 的反向计数\\
+\lean{SecondStart} & \lean{Hyp.four} & 两次重新分层，取得连续四层\\
+\lean{Last} & \lean{Hyp.exact} & $g\le r\le6g/5$ 的严格不等式\\
+\lean{Reverse} & \lean{reverse_order} & 合并 $r<g$ 的情形\\
+\lean{Reverse} & \lean{reverse_ceiling} & 精确的向上取整上界\\
+\lean{Reverse} & \lean{quadratic_ceiling} & 只涉及 $N,r$ 的充分条件\\
+\bottomrule
+\end{tabular}
+\end{center}
+\key{复核}使用项目所指定的 Lean 4.36.0 和 Mathlib 提交。在 \lean{formal} 目录中运行
+\begin{quote}\small\ttfamily
+lake exe cache get\\
+lake build\\
+lake env lean -DwarningAsError=true Audit.lean
+\end{quote}
+形式化证明直接使用任意有限非空顶点集和有向关系。正长度闭游走中包含不更长的简单有向圈，因此结论中的圈在回到起点前顶点互异。证明无需外部计算证书。
+
+\key{例子与边界}取 $r=12\,000\,000$，$N=9\,999\,999r$。这时 $5r=6(q+1)$，正好在本定理允许的边界。Shen \cite{Shen} 的一组充分条件为 $N\ge2r^2-3r+1$。本文不作优先权判断。
+
+若 $r$ 更大，第 5 节估计出的 $A$ 可能不足以在指定步数内到达。例如在 $2g$ 个点上环向前连一格和两格，围长为 $g$，每点的内部出度都是二。若这样的子图构成一层，仅靠其内部出度就无法得到共享出口的点。本证明也未处理 $g=4$ 的一般情形。
+\input{references.tex}
+\end{document}
