@@ -1,0 +1,406 @@
+% !TeX program = xelatex
+\documentclass[UTF8,zihao=-4,fontset=fandol,a4paper]{ctexart}
+\def\PaperTitle{大围长有向图的阶数与最小出度}
+\input{preamble.tex}
+\begin{document}
+\color{ink}
+\thispagestyle{empty}
+{\color{sea}\heiti 有向图\quad / \quad Caccetta--H\"aggkvist 猜想\quad / \quad 研究草稿}
+\par\vspace{8pt}
+{\fontsize{23}{33}\selectfont\heiti 大围长有向图的阶数与最小出度\par}
+{\large\color{slate}由双向距离层得到一个趋于零的加性误差\par}
+\vspace{4pt}
+\dispbox{\key{待复核的结论}存在绝对常数 $g_0$。对任意整数 $g\ge g_0$ 和 $r\ge1$，若非空有限简单有向图没有长度小于 $g$ 的有向圈，且每个顶点至少有 $r$ 个出邻点，则其顶点数 $N$ 满足
+\[
+             \frac Nr>g-1-g^{-1/34}.
+\]
+这里 $g_0$ 与 $r$ 无关。本文不给出 $g_0$ 的具体数值。}
+\key{还差哪一步}原猜想要求 $N/r>g-1$，等价于实际有向围长不超过 $\lceil N/r\rceil$。若本稿的推导成立，一列围长趋于无穷的反例必须满足
+\[
+           0\le g-1-N/r<g^{-1/34}.
+\]
+它仍允许 $N=(g-1)r$，也没有处理所有固定的小围长。比如 $g=4$ 就包含著名的有向三角形问题。
+
+\key{为什么常数项不能再改}在 $N=(g-1)r+1$ 个圆周位置上，从每个位置向前面相距 $1,\ldots,r$ 的位置连边。每个闭游走的总前进量是 $N$ 的正整数倍，所以围长为 $g$。固定 $g$ 再让 $r$ 趋于无穷，$N/r$ 就趋于 $g-1$。
+
+\subsection*{证明思路}
+从每个顶点只留下 $r$ 条出边，赋予每个顶点质量 $1/r$。一个顶点沿出边能直接到达的总质量为一。若某个起点的前向球增长太慢，就有很多层的下一层质量略小于一，迫使这一层的顶点保留一部分通向旧球的出边。
+
+选取新起点时，既要利用它在旧球内能到达的质量，又要保证有足够多的顶点能到达它。关键估计是，允许多走一步后，本层新到达的顶点和下一层已到达的顶点合计几乎有一单位质量。把这个估计在距离和额外步数两个指标上求和，就能控制许多层的漏计量。
+
+若存在违反上方界的图，每次更换起点都能使一个有上界的实数至少增加 $g^{-1/34}/4$。对同一个固定的图重复这个结论就得到矛盾。
+
+\vfill
+\linecap{本文由 Codex 推导和整理，未经同行评议。部分引理已用 Lean 检查，主结论仍待复核。文中注明了所用预印本的方法来源。正文不依赖外部数值表。}
+\newpage
+\input{basic-zh.tex}
+\section{接近全围长的增长估计}\label{sec:end}
+给定起点 $x$ 和整数 $s\to\infty$、$s=o(g)$，令 $L=g-1-s$。记 $Z_i$ 为下列两种列表之一的第 $i$ 个新层，写作
+\[
+ \lambda_i=\norm{Z_i},\quad z_i=\sum_{j=1}^i\lambda_j,\quad
+ d_i=\min\{1,g(1-\lambda_{i+1})_+\},\qquad t_+=\max(t,0).
+\]
+\begin{enumerate}[label=\arabic*.]
+\item 普通距离层。$Z_i$ 是离 $x$ 的有向距离恰为 $i$ 的层，不含 $x$。允许给出一个 $1\le k\le g/4$ 及 $0\le a\le1$，满足 $b_k(x)\ge k+a$。默认 $k=1,a=0$。
+\item 集合外的层。取 $x\in S$，$\norm S\le2$，$S$ 中每点向 $S\cup\out(x)$ 至少送出 $1/2$。将 $S$ 置于所有新层之前并标记。令 $Z_1=\out(x)\setminus S$，从 $Z_i$ 的出邻点中排除 $S$ 和已有新层，得 $Z_{i+1}$。记 $\alpha=\norm{\out(x)\cap S}$。由于 $S$ 中某点向内部至多送出 $2/K$，有 $\lambda_1=1-\alpha\ge1/2-2/K$。
+\end{enumerate}
+除明确指出的情形外，每点出质量均为一。两种列表均有 $z_i\le b_i(x)$。普通列表中起点不能被前述步数的游走重新碰到。第二种列表可只保留 $S$ 向 $S\cup Z_1$ 的边。这样两种列表中的边都至多上升一层。
+\key{增长引理}两种列表分别满足
+\begin{equation}
+\begin{aligned}
+ b_L(x)&\ge L+a-g^{-1}\sum_{i=k}^{L-1}d_i-O(1/s),\\
+ z_L&\ge L-\alpha-g^{-1}\sum_{i=1}^{L-1}d_i-O(1/s).
+\end{aligned}\label{eq:growth}
+\end{equation}
+第一式也允许普通图上各行的出质量仅有下界一。若 $b_L(x)\le L+1$，还有
+\begin{equation}
+ z_i=i+O(1)\quad(1\le i\le L),\qquad
+ \sum_{i\le L}|\lambda_i-1|=O(\log g). \label{eq:var}
+\end{equation}
+
+
+\subsection{归纳中只损失一次的主项}
+维持累计质量 $z_i$ 的下界 $\beta_i$。普通列表从一开始，另一种列表从 $1-\alpha$ 开始。普通列表在指定的 $k$ 处可将下界提高到 $k+a$。从第 $j$ 层到下一层，通常把下列两数的较大者作为下界的增量，其中 $B$ 为足够大的绝对常数。
+\begin{equation}
+         \min(1,\lambda_{j+1}),\qquad
+         1-\frac1g-\frac{B}{(g-j)^2}. \label{eq:increment}
+\end{equation}
+在第一步和从提高下界处出发的一步，可将第二项换为 $1-B_0/g$。这两步都在 $j\le g/4$。待证的下界始终满足 $i-3\le\beta_i\le i+1$，每次跳跃有界，因为固定参数后 $\sum_{u\ge s}u^{-2}=O(1/s)$。
+
+假设在第 $j+1$ 层增量首次失败。记 $v=z_j-\beta_j$，必有 $0\le v<1$。前 $j$ 层内的顶层行下界是 $\Delta=1-\lambda_{j+1}$。正常一步的顶层质量至多 $1+v$，即使在提高下界的位置也有绝对上界。相邻几层的质量由先前的下界与 $z_j$ 作差得到绝对上界。若是两个例外步骤之一，用 $\Delta>B_0/g$ 和分层不等式得到
+\[
+       H\le j/2+O(1)+O(1)g/B_0 .
+\]
+固定足够大的 $B_0$ 就有矛盾。
+
+现在考虑正常一步。设 $u=g-j$，$\theta_0=A/u$，先固定大常数 $A$，再固定 $B$。由失败假设，
+$\Delta>v+1/g+B/u^2$。在 $Z_j$ 上应用删减引理，删去质量 $f=\min(\lambda_j,1-\theta_0)$。前一层仍至少送出 $\theta_0$，顶层的剩余顶点至少送出
+\[
+         \Delta-\lambda_j/K>v/2+(B-50)/u^2 .
+\]
+这里用了 $\lambda_j\le 1+v$ 和 $1/K\le1/g+50/g^2$。剩余顶层质量至多 $v+\theta_0$。因 $j\ge2$，即使顶层已空，图仍非空。标记前一层并保留旧标记。按第 \ref{sec:cut} 节的乘数计数，取绝对常数 $C_0$，得到
+\begin{align*}
+ g/2-25\le H
+ &\le j/2+C_0+C_0/\theta_0+
+               \frac{v+\theta_0}{v/2+(B-50)/u^2}\\
+ &\le j/2+C_0+2+\big(C_0/A+A/(B-50)\big)u .
+\end{align*}
+取 $A$ 再取 $B$，使 $u$ 的系数小于 $1/4$。因 $u\ge s\to\infty$，上式矛盾。正常一步相对一的损失至多 $d_j/g+B/(g-j)^2$，求和就得到 \eqref{eq:growth}。
+
+\subsection{上界与总变差}
+若某个 $p\le L$ 满足 $z_p\ge p+6$，就将该处的下界提高到 $p+6$，忽略以后可选的提高。在从 $p$ 出发的步骤用增量 $1-B_1/(g-p)$。若它失败，分层不等式给出
+$g/2-25\le p/2+O(1)+O(1)(g-p)/B_1$，与固定的充分大 $B_1$ 矛盾。此后仍可使用 \eqref{eq:increment}，相邻层的质量上界只增加绝对常数。得 $z_L\ge L+6-1-o(1)> L+1$，不可能。
+
+这给出 \eqref{eq:var} 的第一式。若 $1\le i<L$ 且 $\lambda_{i+1}<1$，在前 $i$ 层上用顶层下界 $1-\lambda_{i+1}$，得
+\[
+       g/2-25\le i/2+O(1)+O(1)/(1-\lambda_{i+1}).
+\]
+于是 $(1-\lambda_{i+1})_+=O(1/(g-i))$，总和为 $O(\log g)$。又因带符号的差的总和有界，正部总和也是 $O(\log g)$。\qedmark
+
+\subsection{允许参数随围长变化的两个推论}\label{sec:quant}
+以下统一取
+\[
+ \begin{gathered}
+   \gamma=g^{-1/34},\qquad \nu=\gamma^{37/2},\qquad Q=\lceil\gamma^{-15}\rceil,\\
+   C(w)=b_m(w)+b_n(w)-(g-2),\qquad C_+(w)=\max(C(w),0).
+ \end{gathered}
+\]
+若 $W\le g$，由 \eqref{eq:coarse} 与 \eqref{eq:pair} 得 $C\ge-24$ 和 $\int C_+\,d\mu\le26W$。
+
+\key{推论一}当 $C_+(w)\le Q$，对 $j\le n$ 有 $b_j(w)\le j+C_+(w)+O(1)$。若某处可以将下界提高到 $p+C_+(w)+B_2$，则其后三步在首次失败时顶层及前一层的质量为 $O(Q+B_2+1)$。此处取增量 $1-O((Q+B_2+1)/g)$ 即可，因为 $j\le n$。再往后，首次失败时顶层和前一层的质量由下界作差分别至多为二和三，可用增量 $1-C_1/g$，其中 $C_1$ 为与 $B_2$ 无关的绝对常数。提高之前也用这个增量。因此 $b_n(w)\ge n+C_+(w)+B_2-C_1-o(1)$。再用 $b_m(w)\ge m-12$，取 $B_2$ 足够大就得到矛盾。
+
+\key{推论二}设旧层总质量至多 $g-\gamma g/64$，末三层和各标记层及其相邻层的质量有绝对上界。标记个数有绝对上界，标记层的行下界至少为 $\nu/2$。在旧层之后附加不相交的新层，首层质量 $t\in(0,1]$。允许只保留部分边，要求每条保留的边至多上升一层，最后一层以前所有未标记行至少送出一，标记行满足所述下界。令 $z_j$ 为新层的累计质量。当 $1\le j\le\gamma g/128$，有
+\begin{align}
+ z_j&\ge t+j-1-j/g-O(1/(\gamma g)). \label{eq:short}\\
+ z_j&\ge j-\omega-(j-p)/g-O(1/(\gamma g))
+       \quad\text{若 }p\le j,\quad z_p\ge p-\omega,\quad 0\le\omega\le1. \label{eq:jump}
+\end{align}
+为验证这两式，在增长引理的归纳中将 $g-i$ 换成统一下界 $u=\gamma g/128$，并在 $H$ 的上界中加上旧层总质量的一半。旧标记带来的额外项为 $O(1/\nu)=o(u)$。首步和从提高处出发的步骤用增量 $1-B_1/u$。其余步骤按原法删减，取 $\theta_0=A/u$。乘数重叠时取最大值，故原上界仍成立。误差总和为 $O(1/u+j/u^2)=O(1/(\gamma g))$。
+
+\section{在同一个新起点上控制两个方向}\label{sec:choose}
+以下假定 $W\le g$、每点出质量为一。用第 \ref{sec:end} 节两种列表之一，满足 \eqref{eq:var}，且 $L\ge g-1-Q$。记 $T_j=Z_j$，用 $F_j$ 表示截至 $T_j$ 的所有层的并集，若有 $S$ 也计入。对 $w\in T_j$，记
+\[
+ \beta_j(w)=\norm{\out(w)\cap F_j},\qquad
+ f(w)=1-\beta_j(w)=\norm{\out(w)\cap T_{j+1}} .
+\]
+取自然对数并令
+\[
+ \eta=\gamma/32,\quad \tau=2^{-24}\gamma^3,\quad
+ \epsilon=\gamma^4/\log g,\quad R=\lceil\gamma^{-5}\log g\rceil .
+\]
+\key{选层引理}若整数指标集 $\mathcal I\subset[\eta g,(1-\eta)g]$ 的大小至少为 $\gamma g/4$，则可选 $i\in\mathcal I$、两个整数半径 $s,q\in[R,Q]$ 和集合 $H_i\subseteq T_i$，使得 $\lambda_i,\lambda_{i+1}=1+o(\gamma^4)$。记 $A_i=\norm{H_i}$，则
+\begin{gather}
+ A_i\ge\tau-o(\gamma^4),\qquad
+ \{y\in T_i:\beta_i(y)\le\tau/2\}\subseteq H_i,\label{eq:hi}\\
+ \int_{H_i}\pos{s-b_s^-(y)}\,d\mu(y)
+       \le\tau A_i+o(\gamma^4),\label{eq:inc}\\
+ \int_{H_i}\pos{q-\tau-\norm{B_q^+(y)\setminus F_i}}\,d\mu(y)
+       =o(\gamma^4).\label{eq:ext}
+\end{gather}
+并且 $T_i$ 中 $f<\tau/4$ 的顶点质量至多为 $\tau/4+o(\gamma^4)$。在 \eqref{eq:ext} 中取的是原图的闭球。即使路径中途返回旧层，到达的外部顶点也要计算。
+
+\subsection{选定层质量变化很小的区间}
+把 $[0,2]$ 分成 $B=\lceil 2/\epsilon\rceil$ 个长至多 $\epsilon$ 的区间。令
+\[
+    P=\big\lceil 200(B+2)^2 R/\gamma\big\rceil
+      =O(\gamma^{-14}\log^3 g)<Q,\qquad E=C_0 P\log g/(\gamma g)
+\]
+其中 $C_0$ 为足够大的绝对常数。对至少一半的候选指标 $a$，可同时要求
+\begin{equation}
+ \sum_{|j-a|\le 2P+4}|\lambda_j-1|\le E,\qquad
+ \int_{T_{a-1}\cup T_a} (1+C_+)\,d\mu=O(1/\gamma). \label{eq:window}
+\end{equation}
+第一项对全部候选求和为 $O(P\log g)$，由 \eqref{eq:var} 即得。第二项总和为 $O(g)$。分别舍去至多四分之一即可。后文用到
+\begin{equation}
+ E=O(\gamma^{19}\log^4 g)=o(\nu),\qquad
+ P(E+\nu)=o(\gamma^4),\qquad P/(\gamma g)=O(E). \label{eq:err}
+\end{equation}
+所有涉及的区间都在列表内，因为 $P,Q=o(\gamma g)$。在保留的指标中，可选出 $(B+1)B+2$ 个指标，全部位于一个长 $P$ 的区间，相邻间隔至少 $R$。否则把整个指标范围按长度 $P$ 分段，在每段从左向右贪心选取，保留的指标总数至多为
+$(g/P+1)((B+1)B+2)R<\gamma g/8$，矛盾。
+
+\subsection{多走一步能补回多少质量}
+沿列表计数时只使用列表中的顶点。有 $S$ 时删去从 $S$ 指向 $S\cup Z_1$ 之外的边，这样得到的子图称为限制图。它的每条边至多上升一层。上述区间内的各行均未改变。
+
+对区间内任意 $U\subseteq T_j$，若 $\norm U\ge\nu/2$，则 $U$ 中某个顶点向 $F_{j-1}\cup U$ 送出的质量为 $O(1/(\gamma g))$。事实上前一层至少保留 $1-\lambda_j+\norm U\ge\nu/3$，标记该层，取 $U$ 为顶层，并保留可能存在的标记 $S$。若顶层的最小出质量为 $\rho>0$，分层不等式给出
+\[
+       g/2-25\le j/2+O(1/\nu)+O(1)/\rho .
+\]
+因为 $g-j\ge\gamma g/64$，且 $1/\nu=o(\gamma g)$，故得所需估计。最小出质量为零时结论也成立。取 $U=\{w\in T_j:f(w)\le t\}$，所选顶点的总出质量至多为 $\lambda_j-\norm U+t+O(1/(\gamma g))$。由此对 $\nu\le t\le1$ 有
+\begin{equation}
+       \norm{\{w\in T_j:f(w)\le t\}}\le t+O(E). \label{eq:rank}
+\end{equation}
+
+取 $w\in T_a$。在限制图中，记 $U_{\ell,b}$ 为从 $w$ 出发至多走 $\ell+b$ 步能够到达的 $T_{a+\ell}$ 中的顶点，$\ell\ge1,b\ge0,\ell+b\le P$。令
+\[
+ u_{\ell,b}=\norm{U_{\ell,b}},\qquad e_{\ell,b}=\lambda_{a+\ell}-u_{\ell,b}.
+\]
+有 $u_{1,0}=f(w)$。当 $b=0$，路径每步都必须上升一层。设 $f(w)\ge\nu$。在 $U_{\ell,b}$ 中按上一段选取一个顶点，它能在本层余下部分送出的质量至多为 $e_{\ell,b}$，故
+\begin{equation}
+ u_{\ell+1,b}\ge u_{\ell,b}-(\lambda_{a+\ell}-1)_+-O(1/(\gamma g)).\label{eq:step}
+\end{equation}
+由 \eqref{eq:err} 归纳中的总损失为 $O(E)=o(\nu)$，所以每次选取时 $u_{\ell,b}\ge\nu/2$。亦可从任一 $u_{\ell,0}\ge1-\tau$ 的位置开始向前使用此估计。
+
+该顶点落在本层余下部分的出邻点，多走一步就能到达。它在下一层的出邻点都已计入 $u_{\ell+1,b}$。于是
+\begin{equation}
+ e_{\ell,b+1}+e_{\ell+1,b}
+ \le e_{\ell,b}+(\lambda_{a+\ell+1}-1)_++O(1/(\gamma g)).\label{eq:grid}
+\end{equation}
+
+
+\begin{center}
+\begin{tikzpicture}[x=.78cm,y=.55cm,>=Stealth,font=\small]
+ \fill[pale] (1.72,.65) rectangle (5.33,3.35);
+ \draw[->,slate] (.5,0)--(8.7,0) node[right] {$\ell$};
+ \draw[->,slate] (.8,-.3)--(.8,7.8) node[above] {$b$};
+ \draw[sea,dashed] (1,7)--(8,0);
+ \foreach \a in {1,...,8}{
+   \pgfmathtruncatemacro{\topn}{8-\a}
+   \foreach \b in {0,...,\topn} {\fill[slate] (\a,\b) circle (1.3pt);}
+ }
+ \draw[sea,line width=1.2pt,->] (3,2)--(4,2);
+ \draw[sea,line width=1.2pt,->] (3,2)--(3,3);
+ \fill[sea] (5,3) circle (2.6pt);
+ \node[right,sea] at (5.16,3.3) {$(k,d-k)$};
+ \node[above right,slate] at (2,6) {$\ell+b=d$};
+ \node[anchor=west,align=left,text width=6.5cm] at (9.4,3.8) {
+ {\heiti\color{sea} 漏计质量的求和区域}\\[4pt]
+ 每个内点有两条入箭头和两条出箭头。把各点的不等式相加后，左侧每个内点至少多出现一次。浅色矩形中的每项都给出右上角那一项的上界，允许误差 $O(E)$。};
+\end{tikzpicture}
+\end{center}
+对 $\ell\ge1,b\ge0,\ell+b<d$ 求和，其中 $d\le P$。满足 $\ell\ge2,b\ge1,\ell+b\le d$ 的项在左侧至少多出现一次。右侧唯一未配对项为 $e_{1,0}$，故
+\[
+  \sum_{\ell\ge2,\ b\ge1,\ \ell+b\le d}e_{\ell,b}
+       \le e_{1,0}+O(PE)=O(1).
+\]
+取 $2\le k\le d-1$。在矩形 $2\le\ell\le k$、$1\le b\le d-k$ 内，由 \eqref{eq:step}、\eqref{eq:window} 和关于 $b$ 的单调性，每项至少为 $e_{k,d-k}-O(E)$。故
+\begin{equation}
+ e_{k,d-k}\le \frac{O(1)}{(k-1)(d-k)}+O(E). \label{eq:miss}
+\end{equation}
+即使每个 $k$ 使用不同起点，右边之和也是 $O((\log d)/d+dE)$。当 $R\le d\le P$，这是 $o(\gamma^4)$。
+
+\subsection{旧层中的可达质量}
+设 $w\in T_a$，$f(w)\ge\nu$，$C_+(w)\le Q$。只要 $1\le d\le P$，原图闭球 $B_d^+(w)$ 在 $F_a$ 中的质量为 $O(1+C_+(w))$。为此，把 $F_a$ 外的顶点按其从 $w$ 出发在原图中的实际距离分层，附加到 $F_a$ 之后。$S$ 只保留向 $S\cup Z_1$ 的边，$T_a$ 只保留向 $F_a\cup\out(w)$ 的边。每个 $T_a$ 中的顶点至少保留 $1-\lambda_{a+1}+f(w)\ge\nu/2$。新层在最后一层前的各行仍向允许的层送出一。旧层总质量为 $a+O(1)\le g-\gamma g/64$，标记层与相邻层质量有界，首个新层质量为 $f(w)$。由 \eqref{eq:short}，外部质量至少为 $d-1-o(1)$。从第 \ref{sec:quant} 节推论一的上界减去此数，再计入起点本身就得到结论。
+
+从这样的 $w$ 出发，只在包含它的集合 $Y\subseteq F_a$ 内沿限制图走。若至多 $d-1$ 步到达的每个顶点都向 $Y$ 送出至少 $p$，则
+\begin{equation}
+                p=O((1+C_+(w))/d). \label{eq:stay}
+\end{equation}
+事实上每一步的已达闭集都有一个顶点向该集合内至多送出其质量除以 $g-25$，所以每步至少增加 $p-O((1+C_+(w))/g)$。用上段的总质量上界即得 \eqref{eq:stay}。当 $C_+(w)>Q$ 且 $p\le1$，该式自动成立。
+
+特别地，设 $w$ 在 $d$ 步内漏掉 $T_{a+1}$ 中质量为 $m_0$ 的顶点。在 $Y=F_a$ 内到第 $d-1$ 步为止到达的顶点，向 $Y$ 至少送出 $\min(1/2,m_0-E)$，因为这些顶点没有指向漏掉部分的边。由 \eqref{eq:stay} 和 $m_0\le2$ 得
+\begin{equation}
+                m_0\le O(E)+O((1+C_+(w))/d). \label{eq:firstmiss}
+\end{equation}
+
+\subsection{四个指标的选择}
+对前面选出的两个指标 $a<b$，令
+\[
+ H(a,b)=\{w\in T_a:\max_{1\le\ell\le b-a}u_{\ell,0}(w)\ge1-\tau\},
+ \qquad A(a,b)=\norm{H(a,b)} .
+\]
+可以选出 $t<i<j<l$，满足
+\begin{equation}
+         A(t,i)\ge A(i,l)-\epsilon,\qquad
+         A(j,l)\ge A(i,l)-\epsilon .\label{eq:four}
+\end{equation}
+对除第一个之外的每个指标 $v$ 取 $M_v=\max_{u<v}A(u,v)$，仅在所选指标中取最大值。这些 $M_v$ 中至少有 $B+2$ 个落在 $[0,2]$ 的同一个小区间，因为它们有 $B(B+1)+1$ 个。取其中最后一个指标为 $l$。在其余指标中再选 $i<j$，使 $A(i,l)$ 和 $A(j,l)$ 落在同一个小区间。最后取使 $M_i$ 达到最大值的 $t$。因 $A(i,l)\le M_l$，这就证明了 \eqref{eq:four}。
+
+令 $s=i-t$，$q=l-i$，$H_i=H(i,l)$，$A_i=A(i,l)$。则 $R\le s,q\le P$。由 $u_{1,0}=f(w)$ 和 \eqref{eq:rank} 即得 \eqref{eq:hi} 及关于 $f<\tau/4$ 的估计。
+
+记 $X=T_i\setminus H_i$。若 $w\in X$，从 $w$ 每步上升一层到 $T_j$ 的路径都不能到达 $H(j,l)$，否则可拼接到满足 $H_i$ 定义的路径。若 $f(w)\ge\nu$，由 \eqref{eq:step} 得 $f(w)\le1-A(j,l)+O(E)$。若 $f(w)<\nu$，用 $A(j,l)\le1+E$ 即可。两种情况下，由 \eqref{eq:four}，$X$ 中每一行向 $F_i$ 至少送出 $A_i-O(\epsilon)$。
+
+取 $w\in X$，$f(w)\ge\nu$。令 $Y=F_{i-1}\cup X$。如果 $w$ 在限制图中用 $s$ 步仍漏掉 $H_i$ 中质量为 $m_0$ 的顶点，那么在 $Y$ 内截至 $s-1$ 步到达的每个顶点都向 $H_i$ 送出至多 $A_i-m_0$。其中位于 $X$ 或前一层的行向 $Y$ 至少送出 $m_0-O(\epsilon)$。其他行保留至少 $1/2$。由 \eqref{eq:stay}，
+\[
+        m_0\le O(\epsilon)+O((1+C_+(w))/s).
+\]
+舍去 $f<\nu$ 的起点只损失 $O(\nu+E)$。用 \eqref{eq:window} 积分，$X$ 到 $H_i$ 漏计的有序点对总质量至多为
+$O(\epsilon+\nu+E+1/(\gamma R))=o(\gamma^4)$。
+
+\subsection{同时计算两个方向}
+为证明 \eqref{eq:inc}，考察能够在至多 $s$ 步内到达 $H_i$ 的出发点。以下四类彼此不交，也不包含目标顶点。
+\begin{enumerate}[label=\arabic*.]
+\item $T_i\setminus H_i$ 的漏计量已由上段控制。
+\item 对 $T_{i-1}$ 用 \eqref{eq:firstmiss}、\eqref{eq:rank} 和 \eqref{eq:window}，漏计量为 $o(\gamma^4)$。
+\item 对 $2\le k<s$ 考察 $T_{i-k}$。舍去 $f<\nu$ 的点，代价为 $O(P(\nu+E))$。其他起点用 $d=s$ 的 \eqref{eq:miss}，各层质量至多为二，合计损失 $o(\gamma^4)$。
+\item 对 $H(t,i)$ 的质量作等比例缩小，取总质量 $\min(A(t,i),A_i)$，缩放只用于计算出发点的贡献。由 \eqref{eq:step} 从满足定义的层继续向前，这些点中的每一点都在 $s$ 步内到达 $T_i$ 中至少 $1-\tau-O(E)$ 的质量，在 $H_i$ 中至多漏掉 $\tau+O(E)$。
+\end{enumerate}
+由 \eqref{eq:four} 与 \eqref{eq:window}，四类的可用总质量至少为
+\[
+ \lambda_i-A_i+\sum_{k=1}^{s-1}\lambda_{i-k}+A_i-\epsilon
+          \ge s-O(E+\epsilon).
+\]
+扣去漏计部分，对 $H_i$ 中的目标顶点积分并交换两次有限求和，就得到 \eqref{eq:inc}。
+
+再从 $H_i$ 中的 $y$ 正向计算。到 $T_{i+q}$ 时由定义及 \eqref{eq:step} 至少到达 $1-\tau-O(E)$。对 $f(y)\ge\nu$ 的起点，在 $T_{i+1}$ 用 \eqref{eq:firstmiss}，在 $T_{i+k}$、$2\le k<q$ 用 \eqref{eq:miss}。积分后总损失为 $o(\gamma^4)$。舍去 $f<\nu$ 的点在积分中至多损失 $O(P(\nu+E))$。这些层合计的质量与 $q$ 的差至多为 $E$，且都位于 $F_i$ 外。这就证明了 \eqref{eq:ext} 和选层引理。\qedmark
+
+
+\section{回到旧层的时间与新起点}
+\subsection{假设存在反例}
+固定一个充分大的 $g$，假设存在 $N/r\le g-1-\gamma$ 的图。每点只留 $r$ 条出边，给各点质量 $1/r$，于是 $W=N/r\le g-1-\gamma$ 且每点出质量为一。用第 \ref{sec:choose} 节的参数，再令
+\[
+       \delta=\gamma/16,\qquad \zeta=\gamma/32,\qquad
+       \theta=\eta/8,\qquad c_*=\theta\zeta/4 .
+\]
+这些选择保证 $\tau<\min(\delta/20,\delta c_*/10,\gamma/100)$。
+
+称 $a\in[0,1]$ 可以取得，如果存在起点 $x$ 和整数 $R\le s\le Q$，满足
+\begin{equation}
+ b_s^-(x)\ge s-\delta,\qquad L=g-1-s,\label{eq:base}
+\end{equation}
+且满足下面两种条件之一。
+\begin{enumerate}[label=\arabic*.]
+\item 有 $1\le k\le g/4$ 使 $b_k(x)\ge k+a$。
+\item 有第 \ref{sec:end} 节第二种列表的集合 $S$。记 $I_L(x,S)$ 为只在 $S$ 内走一至 $L$ 步可达的质量，不计起点。要求 $I_L(x,S)-\norm{\out(x)\cap S}\ge a$。
+\end{enumerate}
+初始可取 $a=0$。令 $s=R$，由 \eqref{eq:coarse} 每点都有 $b_s\ge s(1-24/g)=s-o(\gamma)$。两个方向的均值相同，故存在满足 \eqref{eq:base} 的 $x$。再取 $k=1$。
+
+\key{从任意可取得的值出发}由 \eqref{eq:pair} 得 $b_L(x)\le L-\gamma+\delta$。按两种条件使用相应的列表。在第二种情况下，两个端点集合不交，故 $b_L(x)\ge z_L+I_L(x,S)$。两种情况下由 \eqref{eq:growth} 均得到
+\begin{equation}
+          \frac1g\sum_{i=1}^{L-1}d_i
+           \ge a+\gamma-\delta-O(1/R). \label{eq:mean}
+\end{equation}
+令 $d_0=a+\gamma/2$。若 $d_0>1$，已经矛盾。否则两端舍去的贡献至多为 $2\eta+O(1/g)$，每个 $d_i$ 至多为一，故 $[\eta g,(1-\eta)g]$ 中至少有 $\gamma g/4$ 个指标满足 $d_i\ge d_0$。
+
+对这些指标应用选层引理，条件 \eqref{eq:var} 由 $b_L(x)$ 的上界保证。把新半径写作 $s',q$，取引理中的 $i,H_i$，并记
+\[
+ T=T_i,\qquad P_0=F_{i-1},\qquad F=P_0\cup T,\qquad
+ \beta_y=\norm{\out(y)\cap F}\quad(y\in T).
+\]
+则 $\norm T=1+o(\gamma^4)$，$\norm{T_{i+1}}\le1-d_0/g$，所以 $T$ 中每个顶点向 $F$ 至少送出 $d_0/g$。由 \eqref{eq:hi}，$A_i\ge\tau-o(\gamma^4)$。由 \eqref{eq:inc}，在 $H_i$ 上不满足 $b_{s'}^-(y)\ge s'-\delta$ 的质量至多为
+\begin{equation}
+       (\tau/\delta) A_i+o(\gamma^3). \label{eq:bad}
+\end{equation}
+它小于 $A_i/10$，也小于 $c_*/2$。再由 \eqref{eq:ext} 和 Markov 不等式，除去质量 $o(\gamma^3)$ 外，$H_i$ 中的顶点均有
+\begin{equation}
+           \norm{B_q^+(y)\setminus F}\ge q-\tau-\delta . \label{eq:early}
+\end{equation}
+目标是取得 $a'=a+\gamma/4$。注意 $d_0\le1$ 给出 $a'\le1-\gamma/4$。
+
+\subsection{较早回到前面的层}
+对 $y\in T$，令 $p(y)$ 为在 $F$ 内从 $y$ 到 $P_0$ 的最短距离，不能到达时记为无穷。令
+\[
+ D_j=\{y\in T:p(y)=j\},\quad
+ U=\{y\in T:\beta_y\le\tau/2\}\subseteq H_i,\quad h=\lfloor\theta g\rfloor .
+\]
+先处理以下两种情形。
+
+\key{情形一}$U$ 中 $p(y)\le h$ 的顶点质量至少为 $c_*$。由 \eqref{eq:bad} 和 \eqref{eq:early}，其中有顶点 $y$ 同时满足新半径的反向球下界和 \eqref{eq:early}。它有 $f(y)\ge1-\tau/2$。
+
+\key{情形二}$U$ 中所有顶点都在 $h$ 步内返回。在这种情况下，$T$ 中每个顶点都在 $h+O(1/\tau)$ 步内返回。事实上，在 $F$ 内尚未碰到 $U\cup P_0$ 时，所有已达顶点向 $F$ 送出超过 $\tau/2$。已达闭集的质量至多为 $\norm T$，其中某点向内部至多送出 $\norm T/(g-25)$，故每步至少增加 $\tau/4$。又有 $1/\tau=o(h)$。这时在 $H_i$ 中选择满足新半径的反向球下界、\eqref{eq:early} 和 $f(y)\ge\tau/4$ 的点。存在性由 \eqref{eq:bad} 及选层引理最后的质量估计保证。
+
+两种情形下均取 $k'=\lfloor2\theta g\rfloor$。在 $F$ 内，$y$ 至多用 $k'$ 步能达到至少一单位质量。首次碰到普通的前置层后，下一步可以取得该点的全部出质量。若首次碰到的是 $S$，在 $S\cup Z_1$ 中只需有界步数就能到达 $Z_1$，因为留在 $S$ 内时每步至少增加 $1/2-2/K$。再走一步即可。所有这些游走都短于 $g$，不能返回 $y$。
+
+在 $F$ 后附加原图中从 $y$ 出发按实际距离排列的外部层。对 $S$ 仅保留指向 $S\cup Z_1$ 的边，对 $T$ 仅保留指向 $F\cup\out(y)$ 的边。每个 $T$ 中的顶点仍至少送出 $1-\norm{T_{i+1}}+f(y)\ge\tau/4$。新层在最后一层前的行仍送出一。首个新层的质量是 $f(y)$，旧层总质量至多为 $g-\gamma g/64$，且 $q\le Q<k'\le\gamma g/128$。由 \eqref{eq:early}，在 \eqref{eq:jump} 中取 $p=q$ 和 $\omega=\tau+\delta$。合并不交的内外两部分，有
+\[
+ b_{k'}(y)\ge k'+1-\tau-\delta-2\theta-O(1/(\gamma g))
+            \ge k'+a' .
+\]
+这就以第一种条件取得了 $a'$。
+
+\subsection{一个有界质量图的辅助引理}\label{sec:small}
+设非空图的总质量有绝对上界 $B_0\ge1$，围长至少为 $g$，各点出质量至少为 $b/g$，其中 $\gamma/4\le b\le1$。若集合 $V_0$ 之外的顶点出质量都至少为 $\sigma=\tau/4$，则
+\begin{equation}
+                         \norm{V_0}\ge b-o(\gamma). \label{eq:small}
+\end{equation}
+由有效常数 $g-25$ 可知 $V_0$ 非空。按质量独立抽样 $M=O(\sigma^{-1}\log g)$ 次，记出现过的顶点集合为 $Z$。可使得 $V_0$ 以外没有出邻点在 $Z$ 中的顶点总质量至多为 $g^{-3}$，并且每个 $Z\setminus V_0$ 中的顶点都有出邻点在 $Z$。确实，每个指定的外部顶点被漏掉出邻域的概率至多是 $(1-\sigma/B_0)^M$。对漏掉的总质量用 Markov 不等式。再对每次抽中外部顶点的情形，用其余 $M-1$ 次抽样估计，作并集上界。取足够大的常数即可。若所有顶点都在 $V_0$ 内，取 $Z$ 为空。
+
+在 $V_0\cup Z$ 上，对 $V_0$ 保留原质量，每个 $Z$ 中的点再增加 $b/g$，其中 $Z\setminus V_0$ 只计这个增加量。保留 $V_0$ 内的所有边。从 $V_0$ 中的点出发，如果可经 $V_0$ 之外的点走两步到 $Z$，就连一条边到这样的终点之一。从 $Z\setminus V_0$ 中的点各保留一条指向 $Z$ 的边。于是新图出质量至少为 $b/g-g^{-3}$。一条新图的圈展开后至多多走 $\#Z$ 步，因为每条两步替换边在该圈上有互不相同的终点，且终点都在 $Z$。这里 $\#Z$ 表示顶点个数。用有效常数得
+\[
+ \norm{V_0}+\#Z\cdot b/g
+       \ge (g-\#Z-25)(b/g-g^{-3}).
+\]
+因 $\#Z/g=O(\gamma^{31}\log g)=o(\gamma)$，得到 \eqref{eq:small}。\qedmark
+
+\subsection{较早返回的顶点太少}
+余下的情形是 $U$ 中至少有一个点满足 $p(y)>h$，且 $U$ 中 $p(y)\le h$ 的质量小于 $c_*$。可选 $2\le t<h$ 使
+\[
+     \norm{U\cap D_t}\le\zeta/g,\qquad \norm{D_{t-1}}\le g^{-1/3}.
+\]
+第一项排除至多 $c_*g/\zeta=\theta g/4$ 个指标，第二项排除 $O(g^{1/3})=o(h)$ 个指标。取非空集合
+\[
+         S'=\{v\in T:p(v)>t\}\cup(D_t\setminus U).
+\]
+返回时间大于 $t$ 的点，其在 $F$ 内的出邻点全在 $T$，且返回时间至少为 $t$。限制到 $S'$ 后至多损失 $\zeta/g$。返回时间等于 $t$ 而保留的点至多损失 $g^{-1/3}+\zeta/g=o(\tau)$，原来向 $F$ 送出超过 $\tau/2$。因此所有保留的点都向 $S'$ 送出至少 $(d_0-\zeta)/g$，其中不在 $U$ 的点至少送出 $\tau/4$。
+
+在 $S'$ 的诱导子图上使用 \eqref{eq:small}，令 $V_0=U\cap S'$，得 $\norm{U\cap S'}\ge d_0-\zeta-o(\gamma)$。据 \eqref{eq:bad}，可在其中取满足新半径反向球下界的 $y$。记 $\alpha'=\norm{\out(y)\cap S'}\le\tau/2$。所有保留的点都向 $S'\cup\out(y)$ 送出至少 $1-\tau/2-o(1)$。这是因为在 $F$ 内损失 $o(1)$，而出 $F$ 的点都在质量至多为一的 $T_{i+1}$ 中，$\out(y)$ 已覆盖其中 $1-\beta_y$ 的质量。
+
+最后将 $S'$ 中的质量乘以 $g/(d_0-\zeta)$，此时诱导子图的出质量下界为一。取 $L'=g-1-s'$，对普通球使用 \eqref{eq:growth} 的第一式，取 $k=1,a=0$。缩放后的正向球质量至少为 $L'-1-O(1/s')$。还原尺度后，
+\[
+ I_{L'}(y,S')-\alpha'\ge (d_0-\zeta)(1-O(Q/g))-\tau/2-o(\gamma)
+                    \ge a' .
+\]
+这里 $Q/g=o(\gamma)$。新集合质量至多为二，保留的行下界至少为 $1/2$。这就以第二种条件取得了 $a'$。
+
+\subsection{结论}
+可取得的数的集合非空，由 \eqref{eq:mean} 知其上界为 $1-\gamma/2$。但无论以哪种条件取得 $a$，都可以取得 $a+\gamma/4$。所有估计对同一个充分大的 $g$ 一致成立，所用的新集合质量上界、保留行下界及半径范围每次都相同。每一步从已经取得的下界重新推导，无须累加各次误差。这与上确界的定义矛盾，证明了首页提出的渐近界。\qedmark
+
+\section*{误差项核对表}
+为便于逐项复查，设 $\gamma=g^{-1/34}$。下表中的 $P$ 是选层引理所用区间长度的上界，$Q$ 是所有新旧半径共同的上界。前者在积分中直接乘到每层的误差上，因此不能随意换成较大的 $Q$。
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+来源 & 所用量的估计 & 需要的比较\\
+\midrule
+接近全围长的增长 & $1/R=O(\gamma^5/\log g)$ & $o(\gamma)$\\
+旧层标记的代价 & $1/\nu=\gamma^{-37/2}$ & $o(\gamma g)$\\
+选出的区间长度 & $P=O(\gamma^{-14}\log^3 g)$ & $o(Q)$\\
+区间内的总变差 & $E=O(\gamma^{19}\log^4 g)$ & $o(\nu)$\\
+舍去小出质量的点 & $P\nu=O(\gamma^{9/2}\log^3 g)$ & $o(\gamma^4)$\\
+逐层累计的误差 & $PE=O(\gamma^5\log^7 g)$ & $o(\gamma^4)$\\
+额外步数，$R\le d\le P$ & $(\log d)/d=O(\gamma^5)$ & $o(\gamma^4)$\\
+起点层和紧邻层 & $1/(\gamma R)=O(\gamma^4/\log g)$ & $o(\gamma^4)$\\
+新集合内的长半径 & $Q/g=O(\gamma^{19})$ & $o(\gamma)$\\
+抽样缩短的步数比例 & $\#Z/g=O(\gamma^{31}\log g)$ & $o(\gamma)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+式 \eqref{eq:inc} 与 \eqref{eq:ext} 的积分误差除以 $\delta=\gamma/16$ 后为 $o(\gamma^3)$，比可供选择的质量下界 $\tau-o(\gamma^4)$ 小。式 \eqref{eq:inc} 另有主项 $\tau A_i$，除以 $\delta$ 后既小于 $A_i/10$，又小于 $c_*/2$，这两次比较用在不同的返回情形中。
+
+\section*{证明范围与方法来源}
+若 $N/r$ 非整数，且小数部分不超过 $1-g^{-1/34}$，则上述严格不等式在充分大围长下推出 $g\le\lceil N/r\rceil$。当 $N/r$ 为整数时，它只能推出 $g\le N/r+1$。完整猜想要求再排除等号 $g=N/r+1$ 以及靠近它的非整数情形。
+
+第 \ref{sec:cut} 节及其删减方法借鉴了文献 \cite{AGKS,Li}。从第 \ref{sec:end} 节开始，本文给出接近全围长的误差估计、额外步数的双指标求和、四个指标的选择以及更换起点的论证。本文没有调用文献中的数值证书，也没有对结果的优先权作出判断。
+
+\input{references.tex}
+\end{document}

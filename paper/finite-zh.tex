@@ -1,0 +1,255 @@
+% !TeX program = xelatex
+\documentclass[UTF8,zihao=-4,fontset=fandol,a4paper]{ctexart}
+\def\PaperTitle{有向围长的两个有限范围定理}
+\def\FiniteEdition{1}
+\input{preamble.tex}
+\newcommand{\lean}[1]{{\small\ttfamily\color{sea}\detokenize{#1}}}
+\begin{document}
+\color{ink}
+\thispagestyle{empty}
+{\color{sea}\heiti 有向图\quad / \quad Caccetta--H\"aggkvist 猜想\quad / \quad Lean 4 形式化证明}
+\par\vspace{9pt}
+{\fontsize{23}{32}\selectfont\heiti 有向围长的两个有限范围定理\par}
+{\large\color{slate}末层的公共出口与互补半径计数\par}
+\vspace{5pt}
+
+设 $D$ 是非空有限简单有向图，顶点数为 $N$，每个顶点至少有 $r\ge1$ 个出邻点。若 $D$ 不含长度小于整数 $g$ 的有向圈，则 Caccetta--H\"aggkvist 猜想 \cite{CH} 要求 $N>(g-1)r$。记 $q=\lceil N/r\rceil$。在没有额外围长假设时，这个猜想等价于存在长度至多 $q$ 的有向圈。
+
+\dispbox{\key{定理一\quad 精确上界}若 $g\ge480$ 且 $r\le g$，则 $N>(g-1)r$。因此
+\[
+ N>478r\quad\text{且}\quad N>r(r-2)
+ \quad\Longrightarrow\quad
+ \text{存在长度至多 }\lceil N/r\rceil\text{ 的有向圈。}
+\]
+\key{定理二\quad 任意出度}若 $g\ge10^7$，则
+\[
+             N/r>g-2+1/32000 .
+\]
+因此只要 $q\ge9\,999\,998$，就存在长度至多 $q+1$ 的有向圈。}
+
+\subsection*{两个证明的区别}
+当 $r<g$ 时，每个起点在不超过一半围长的 $i$ 步内都能到达至少 $ir$ 个其他顶点。到了 $r=g$，这个逐点下界可能失效。我们证明，发生损失时，前一层必须是一个恰含 $g$ 个顶点的有向圈，全圈共享 $g-1$ 个出邻点。这使圈上的起点可以同时在圈内和圈外增长。反过来数有多少起点能到达这些点，就可以抵消逐点增长中的损失。
+
+当 $r$ 任意大时，改用质量为 $1/r$ 的顶点。对下一层质量不足一的情形，证明本层有一定质量的起点在半围长处增长更快，再对所有起点求和。
+
+\subsection*{为什么需要对起点求和}
+取沿圆周排列的 $g$ 个非空点集 $V_0,\ldots,V_{g-1}$，令 $\#V_2=g-1$，其余各有 $g$ 个顶点。每一点向下一组的所有点连边，再在 $V_1$ 内放一个有向 $g$ 圈。此图最小出度和围长都为 $g$。从 $V_0$ 的任一点出发，前两步只到达 $V_1\cup V_2$ 中的 $2g-1$ 点，恰好少一个。第 4 节说明如何在全图上补偿这样的损失。
+
+\key{范围}两个定理的 Lean 证明均从图的假设出发，无须外部数值证书。完整猜想仍有未覆盖的参数，例如 $g=4$ 的一般情形。文末给出源码入口和复核步骤。
+\vfill
+\linecap{Codex 推导与整理。Lean 核对的是所列定理的形式化表述。中文论证供复核，未经同行评议。}
+\newpage
+\input{basic-zh.tex}
+
+\section{一次增长不足的必要条件}\label{sec:int}
+本节与下一节用 $\#S$ 计顶点数，质量仍为 $\norm S=\#S/r$。设 $g\ge480$、$1\le r\le g$。记 $c=1/2+1/g$，有 $1/D\le c$。
+
+\subsection{可以留下多少个顶点}
+给定递增集合列 $F_0=\varnothing,F_1,F_2,\ldots$，其中 $F_1$ 非空，$F_i$ 的所有出邻点都在 $F_{i+1}$ 内。令 $t_i=\# F_i$，$T_i=F_i\setminus F_{i-1}$。从任一起点出发的正向球去掉起点，在所需半径上满足这些条件。
+
+固定 $1\le j\le n$，取整数 $a\le jr$，满足 $t_{j-k}\ge a-kr$，其中 $0\le k\le\min(3,j)$。试图证明 $t_{j+1}\ge a+r$。若失败，写
+\[
+ v=t_j-a,\quad B=T_j,\quad Z=T_{j+1},\quad
+ \Delta=r-\# Z .
+\]
+于是 $0\le v<r$，$\Delta\ge v+1$，$B$ 内每点至少有 $\Delta$ 条边指向 $F_j$。末一、二、三层的顶点数分别至多为 $r+v,2r+v,3r+v$，层数不足时取全部。
+
+假设 $B$ 的每个非空子集都有顶点向该子集送出至多 $d$ 条边，且
+\begin{equation}
+       \Delta-d\ge1,\qquad (v+24)/(\Delta-d)\le25 . \label{eq:paid}
+\end{equation}
+若 $j=1$，由于 $B=F_1$ 非空，立刻矛盾。对 $j\ge2$，用第 1 节的删减次序，在 $B$ 中留下质量 $\max(0,\norm B-1+24/g)$。每个留下的顶点向被删部分损失的出质量至多 $d/r$。前一层仍向保留的图送出至少 $\theta=24/g$，顶层保留的点至少送出 $\rho=(\Delta-d)/r$。
+
+在原来的末两层作标记。把保留图的总质量乘以 $c$，再加上末三层质量、末两层质量的 $1/\theta$ 倍及保留顶层质量的 $1/\rho$ 倍，足以支付第 2 节的各层乘数。于是
+\begin{align*}
+ H&\le c\,t_j/r + 3+v/r +(2+v/r)g/24
+       +\frac{v+24r/g}{\Delta-d} \\
+  &<g/4+2+4+g/8+25 < g/2-25 ,
+\end{align*}
+与 $H\ge g/2-25$ 矛盾。
+
+\subsection{仅剩的临界情形}
+若 $v=1,2$，则 $\# B\le g+2<2K$，由 $K$ 的有效性及出度的整数性可取 $d=1$。若 $v\ge3$，因 $\# B<2g<3K$ 可取 $d=2$。若 $v=0$ 且 $\Delta\ge2$，可取 $d=1$。上述选择都满足 \eqref{eq:paid}。
+
+若 $v=0,\Delta=1$ 且 $B$ 不含圈，每个非空子集都有内部出度为零的点，可取 $d=0$。因此失败只可能发生在
+\begin{equation}
+       v=0,\quad \Delta=1,\quad r=g,\quad \# B=g . \label{eq:only}
+\end{equation}
+此时 $B$ 必含一个用尽全层的 $g$ 圈。任何额外的内部边都会给出更短的圈。
+
+\subsection{全圈的公共出口}
+此时 $B$ 也没有到 $F_{j-1}$ 的边。否则 $j\ge2$，保留圈上以这样一条边的起点为末端的连续 24 个顶点。每个保留点有至少一条边留在新图内，前一层每点至少保留 24 条边。直接用上一节的两个标记，取 $\theta=24/g,\rho=1/g$。上面的 $H$ 估计最后一项改为 24，仍然矛盾。
+
+因此每个圈上顶点向 $B$ 内送出一条边，其余至少 $g-1$ 条边全指向 $Z$。由于 $\# Z=g-1$，每一个圈上顶点都能一步到达 $Z$ 的全部顶点。
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,line cap=round]
+\fill[slate!6,rounded corners=5pt](-1.24,-1.06)rectangle(1.24,1.06);
+\fill[sea!7,rounded corners=5pt](2.1,-1.06)rectangle(5.2,1.06);
+\fill[slate!6,rounded corners=5pt](6.12,-1.06)rectangle(8.62,1.06);
+\foreach \i in {0,...,7}{
+ \pgfmathsetmacro{\ang}{90-45*\i}
+ \draw[sea,thick,->]({3.65+.8*cos(\ang-6)},{.8*sin(\ang-6)})
+  arc[start angle=\ang-6,end angle=\ang-39,radius=.8];
+ \fill[sea]({3.65+.8*cos(\ang)},{.8*sin(\ang)})circle(.066);
+}
+\foreach \xx in {-.60,0,.60}{
+ \foreach \yy in {-.53,0,.53} \fill[slate!65](\xx,\yy)circle(.066);
+}
+\foreach \yy in {-.62,0,.62}{
+ \foreach \xx in {6.74,7.42,8.10} \fill[ink](\xx,\yy)circle(.066);
+ \draw[->,sea,semithick](4.54,.0)--(6.55,\yy);
+}
+\draw[->,slate,thick](.85,0)--(2.6,0);
+\node[ink] at (3.65,0) {$g$};
+\node[ink,below] at (0,-1.08) {前缀 $F_{j-1}$};
+\node[ink,below] at (3.65,-1.08) {末层 $B$};
+\node[ink,below] at (7.38,-1.08) {下一层 $Z$};
+\node[sea,above] at (5.55,.54) {\small 共同到达};
+\end{tikzpicture}
+\end{center}
+\linecap{图中只画出部分边。圈上各点的共同出口给出一列可从任意圈上顶点到达的集合。}
+
+\section{交换计数次序，得到精确上界}
+设 $b_h^+(x)$ 和 $b_h^-(x)$ 在本节表示顶点数，均去掉起点。若 $r<g$，对任一起点取正向球。由 $t_1\ge r$ 起步，每次用 $a=jr$，式 \eqref{eq:only} 不可能出现，故 $b_h^+(x)\ge hr$ 对 $h\le n$ 成立。取 $m,n$ 两个半径求平均，式 \eqref{eq:pair} 给出 $N>(g-1)r$。
+
+\subsection{当出度下界等于围长下界}
+以下 $r=g$。记 $X$ 为所有具有 $g-1$ 个公共出邻点的 $g$ 圈上的顶点的并集。对前述任一集合列，若 $t_1\ge b_*$ 且 $b_*\in\{r-1,r\}$，则对 $1\le h\le n+1$，
+\begin{equation}
+ t_h\ge (h-1)r+b_*-
+ \#\{1\le j<h:\# T_j=r,\ T_j\subseteq X\}. \label{eq:count}
+\end{equation}
+在首次失败处 $h=j+1$，取 $a$ 为上式在 $j$ 处的右端。因右端每步至多增加 $r$，第 \ref{sec:int} 节的假设成立。于是 $t_j=a$，下一层恰有 $r-1$ 个顶点，且此时必须扣除 1，矛盾。
+
+末项计数至多为 $h-1$，由层的不交性也至多为 $\#(F_{h-1}\cap X)/r$。记 $P_s(x)$ 为 $x$ 的正向球去掉起点。我们断言
+\begin{equation}
+ b_h^+(x)\ge hr+(h-1)\mathbf1_X(x)
+              -\frac{\#(P_{h-1}(x)\cap X)}r . \label{eq:pointwise}
+\end{equation}
+对 $x\notin X$，取 $F_i=P_i(x)$ 即得。对 $x\in X$，选见证圈 $C$ 及其公共出口 $Z$。从 $F_1=Z$ 开始，每次将 $F_i$ 的所有出邻点并入，得到 $F_{i+1}$。圈上每个顶点都能在 $1$ 至 $h$ 步内到达 $F_h$ 的全部顶点。因 $h<g$，$F_h$ 与 $C$ 不交。沿圈还有 $h$ 个不同的可达顶点，故将 $h$ 加到式 \eqref{eq:count} 的 $b_*=r-1$ 情形上，就得到式 \eqref{eq:pointwise}，同时得到
+\[
+              b_h^+(x)\ge hr \qquad (x\in X,\ 1\le h\le n+1).
+\]
+
+\subsection{一个顶点最多被计入多少次}
+反设 $N\le(g-1)r$。对 $h=m,n$ 都有 $g-h\le n+1$。对任意 $y\in X$，用 $h-1$ 与 $g-h$ 这两个半径得
+\[
+ b^-_{h-1}(y)\le N-1-b^+_{g-h}(y)\le(h-1)r-1.
+\]
+将式 \eqref{eq:pointwise} 对 $x$ 求和，最后一项的分子求和正好等于
+$\sum_{y\in X}b^-_{h-1}(y)$。因此 $\sum_x b_h^+(x)\ge Nhr$。对两个半径相加得到至少 $N(g-1)r$，而由互补球不交性至多为 $N(N-1)$，矛盾。
+
+若 $q\ge479$ 且 $r\le q+1$，则假设没有长度至多 $q$ 的圈，取 $g=q+1$ 即得 $N>qr$，与向上取整矛盾。这就证明了定理一。\qedmark
+
+\section{任意出度下的显式误差}
+以下恢复质量记号，不对 $r$ 作大小限制。设 $g\ge480$，所有顶点的出质量至少为一。考虑一个分层前缀 $P$，记末一、二、三层分别组成的集合为 $B,A,Q$。设 $P\setminus B$ 非空，除 $B$ 外每点向 $P$ 送出至少一，$B$ 内每点向 $P$ 送出至少 $\delta$。
+
+\subsection{一步的估计}
+若 $0<\theta\le1$、$\rho>0$ 且 $\rho+\norm B/K\le\delta$，则
+\begin{equation}
+ H\le c\norm P+\norm Q+\norm A/\theta+
+             \pos{\norm B-1+\theta}/\rho . \label{eq:twomarks}
+\end{equation}
+这里下标 $+$ 表示取正部。用第 1 节的方法从 $B$ 中删去 $\min(\norm B,1-\theta)$，前一层仍送出至少 $\theta$，保留的顶层点仍送出至少 $\rho$。再用两个标记即得。
+
+写 $b_j=\norm P$，末层的出邻点都在此前缀或下一层内。若已知 $b_j\ge\beta_j$，令 $v=b_j-\beta_j$。当 $0\le v<1$ 时假设
+\[
+ \norm B\le1+v,\quad\norm A\le2+v,\qquad
+ cb_j+\norm Q+2L<H,\qquad L\ge3.
+\]
+取 $\theta=3/L$，$\epsilon=3/L^2$，$t=1/K+\epsilon$。则
+\begin{equation}
+                 b_{j+1}\ge\beta_j+1-t . \label{eq:transition}
+\end{equation}
+否则 $v<1$，且可取 $\delta=1-(b_{j+1}-b_j)>v+t$。因 $K\ge2$ 可取 $\rho=v/2+\epsilon$。式 \eqref{eq:twomarks} 最后两项分别至多为 $3/\theta=L$ 和 $(v+\theta)/(v/2+\epsilon)\le L$，矛盾。
+
+\subsection{通常的正向球}
+取 $L=(g-132)/8$，相应地 $t=1/(g-25)+192/(g-132)^2$。
+对于不计起点的正向球取 $\beta_j=j(1-t)$，则 $b_i\ge\beta_i$ 对 $0\le i\le n$ 成立。确实，$b_1\ge1$ 且 $b_2\ge b_1+1-b_1/K\ge2-1/K$。若首次在 $j+1$ 失败，则 $v<1$，而 $b_j\le g/2+1$。相减可得上节的 $B,A$ 两个界及 $\norm Q\le3+v$。由于
+\[
+ cb_j+\norm Q+2L<g/4+2+4+(g-132)/4 <H,
+\]
+式 \eqref{eq:transition} 与失败矛盾。对增量至多为一的其他试探下界，只要起步成立，上述论证同样允许每次增加 $1-t$，较大的增量需另证。
+
+用互补半径求平均得到
+\[
+ W>(g-1)(1-t)\ge g-2-400/g.
+\]
+后一式由 $(g-1)t-1=24/K+3(g-1)/L^2$ 以及 $K\ge8g/9,\ L\ge9g/100$ 得到。
+
+\section{慢增长迫使其他起点增长更快}
+本节设 $g\ge10^7$，沿用 $t$。先处理一个旧集合与新增长的部分，再对起点求和。
+
+\subsection{保留一个旧集合}
+给定递增的非空集合 $S_0,S_1,\ldots$，$\norm{S_0}=p\le g/32$，$\norm{S_1}\ge p+1$。假设 $S_j$ 内每点向 $S_{j+1}$ 送出至少一，且其所有出邻点都在 $S_{j+1}$ 内。这里允许先删去部分边。写 $z_j=\norm{S_j}$，取 $L'=g/16$、$t'=1/K+3/(L')^2$。则
+\begin{equation}
+ z_j\ge p+j(1-t')-8/g\qquad(1\le j\le n). \label{eq:append}
+\end{equation}
+若 $z_2<p+2-8/g$，则 $S_1\setminus S_0$ 的质量至多为二，向 $S_1$ 送出多于 $8/g$。只标记顶层可得 $H\le(c+1)(p+2)+g/4$，矛盾。因此起步成立。若后来首次在 $j+1$ 失败，则 $v<1$、$z_j\le p+g/2+1$，末三层的质量至多为 $p+4$，其中 $j=2$ 时包括 $S_0$。于是 $cz_j+\norm Q+2L'<H$。用式 \eqref{eq:transition} 即得。
+
+\subsection{从慢层选取起点}
+固定通常的起点，取其不含起点的前 $i$ 层 $F$，其中 $2\le i<n$。记最后一层为 $T$、下一层为 $Z$，且
+\[
+          \norm F\le g/35,\qquad \norm Z\le1-1/(2g).
+\]
+$F$ 的每个点向 $F$ 送出至少 $1/(2g)$。令 $U$ 为其中向 $F$ 送出至多 $1/16$ 的点集。则 $U\subseteq T$ 且 $\norm U\ge1/32$。否则在 $F\setminus U$ 上每行仍有至少 $1/32$，迫使 $\norm F\ge K/32>g/35$。
+
+对 $y\in U$，先把 $F$ 内部的质量乘以 $2g$，由上一节的通常正向球下界，按原质量计，$n$ 步内可以在内部达到至少 $n(1-t)/(2g)$ 的质量。
+
+再令 $S_j=F\cup B^+_j(y)$，其中 $B^+_j(y)$ 是原图中的闭球。删去从 $F$ 出发而不落在 $S_1$ 的边，将 $S_1$ 上的质量乘以 $16/15$。因 $y$ 覆盖了 $Z$ 中至少 $15/16$ 的质量，从 $F$ 的任一点损失的出质量都至多为 $1/16$。故新的出质量下界恢复到一，且第一步新增质量至少为一。现在 $p=16\norm F/15\le g/32$，可用式 \eqref{eq:append}。恢复原质量时，新部分只在第一层损失至多 $1/15$。内外两部分不交，故
+\begin{equation}
+ b_n(y)\ge \frac{n(1-t)}{2g}+n(1-t')-8/g-1/15
+            \ge n(1-t)+1/8 . \label{eq:gain}
+\end{equation}
+最后只需用 $n\ge(g-1)/2$、$t\le2/g$ 及 $t'-t\le768/g^2$。
+
+\subsection{合并两种情形}
+令 $Y=\{y:b_n(y)\ge n(1-t)+1/8\}$，可以假设 $W\le g$。若 $\norm Y\ge g/1600$，则按质量取平均，半径 $n$ 的平均增长至少比 $n(1-t)$ 高出 $1/12800$。
+
+若 $\norm Y<g/1600$，从任一起点取不含起点的正向球 $F_j$，令 $J=\lfloor g/40\rfloor$。取 $\beta_0=0,\ \beta_1=1-t$，并对 $j\ge2$ 取
+\[
+ \beta_j=j(1-t)+\frac{\min(j-2,J)-32\norm{Y\cap F_{j-1}}}{2g}.
+\]
+增量至多为一，前两步已知。若从 $j$ 到 $j+1$ 的增量超过 $1-t$，则 $2\le j\le J+1$，$Y$ 在第 $j$ 层的质量小于 $1/32$，增量至多为 $1-1/(2g)$。若 $\norm{F_j}>g/35$，则因 $\beta_{j+1}\le J+2<g/35$，下一步已经成立。否则由式 \eqref{eq:gain}，下一层的质量必大于 $1-1/(2g)$。其余情形都由式 \eqref{eq:transition} 处理。
+
+因此 $b_n$ 在每个起点处的增益都至少为
+$(J-32\norm Y)/(2g)>1/12800$。两种情形均有
+\[
+ W>(g-1)(1-t)+1/12800
+   \ge g-2-400/g+1/12800\ge g-2+1/32000.
+\]
+取 $W=N/r$ 即得定理二。若 $q\ge9\,999\,998$ 且没有长度至多 $q+1$ 的有向圈，则令 $g=q+2$ 就有 $N/r>q$，矛盾。若 $N/r$ 的整数部分至少为 $9\,999\,998$，且小数部分在 $(0,1/32000]$，同法取 $g=q+1$，可以直接得到原猜想的上界。\qedmark
+
+\newpage
+\section{形式化证明的范围}
+下表列出 \lean{formal/CH/} 目录中的主要入口。定理名均使用 \lean{CH} 命名空间。
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+文件 & 定理 & 结论\\
+\midrule
+\lean{DiscreteGrowth} & \lean{exact_ball_count} & $r<g$ 时的逐点增长\\
+\lean{BoundaryMean} & \lean{boundary_order} & $r=g$ 时的阶数下界\\
+\lean{Sparse} & \lean{exact_order} & 定理一的严格不等式\\
+\lean{Sparse} & \lean{sparse_ceiling} & 定理一的圈长上界\\
+\lean{AdditiveOne} & \lean{additive_one_margin} & 定理二的严格不等式\\
+\lean{Cycles} & \lean{cycle_within_one} & 圈长至多 $q+1$\\
+\lean{Cycles} & \lean{cycle_at_ceiling} & 小余数情形的精确上界\\
+\bottomrule
+\end{tabular}
+\end{center}
+\key{图的定义}形式化使用有限非空顶点类型和二元关系，每个出邻点只计一次。围长下界排除所有更短的正长度闭游走。若这一条件失败，取最短的正长度闭游走，任意内部重复顶点都会给出更短的正长度闭游走。因此最后得到的圈在回到起点前顶点互异。
+
+\key{复核}在仓库的 \lean{formal} 目录下，依次运行
+\begin{quote}\small\ttfamily
+lake exe cache get\\
+lake build\\
+lake env lean -DwarningAsError=true Audit.lean
+\end{quote}
+项目固定 Lean 4.36.0 和 Mathlib 的具体提交。主要结论的公理检查只出现
+\lean{propext}、\lean{Classical.choice} 和 \lean{Quot.sound}。
+
+\key{与既有工作的关系}Shen \cite{Shen} 证明了当 $N\ge 2r^2-3r+1$ 时猜想成立。例如当 $r=1000$ 时，定理一从 $N=998\,001$ 起适用。本文不对优先权作出判断。Li \cite{Li} 提出任意参数下的计算机辅助“多一步”证明。我们另行复算了该文的数值程序，复算范围见仓库文档 \lean{docs/LI-REPLAY.md}。这里给出的定理不依赖该程序。
+
+\key{仍需解决的情形}如果 $r>g$，末层即便至多有 $r$ 个顶点，仍可能容纳一个圈和圈外的顶点。此时公共出口的论证不能直接推广。配套论文《用反向计数扩大精确范围》利用部分顶点的公共出口，在 $g\ge10^7$ 时将条件放宽到 $5r\le6g$。另一篇渐近草稿讨论了误差趋于零的候选估计，其主结论未在此处形式化。
+\input{references.tex}
+\end{document}
